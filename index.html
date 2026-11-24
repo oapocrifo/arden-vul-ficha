@@ -33,9 +33,9 @@ header.sc{box-shadow:0 6px 16px -14px #0008}
 nav{position:relative;display:flex;gap:2px;flex:1}
 /* largura-base de 100px e scale = largura/100: com 1px, o zoom de 130% gerava 1,3px que o navegador arredonda ao rasterizar, e o risco saía maior ou menor que a aba */
 #ti{position:absolute;left:0;bottom:0;width:100px;height:2px;background:var(--ac);transform-origin:0 0;pointer-events:none}
-/* resumo PV, CA, Desgaste e Carga: no topo (#sm) e nos blocos da Mesa (.zs) */
-:is(#sm,.zs){display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--mt);font-variant-numeric:tabular-nums}
-:is(#sm,.zs) b{color:var(--tx);font-weight:600}
+/* resumo PV, CA, Desgaste e Carga no topo */
+#sm{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--mt);font-variant-numeric:tabular-nums}
+#sm b{color:var(--tx);font-weight:600}
 #sm b,.big>[data-o]{display:inline-block}
 @media(max-width:760px){nav,body:not(.hm) header .tr,body.hm header #mb{display:none}body:not(.hm) header #mb{display:block}header{flex-wrap:nowrap}body:not(.hm) .br{display:flex;align-items:baseline;flex:1;min-width:0}.br span{overflow:hidden;text-overflow:ellipsis}#sm{flex:none;flex-wrap:nowrap;gap:8px;font-size:12px}}
 .tr{display:flex;gap:6px;align-items:center;margin-left:auto}
@@ -309,11 +309,49 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 @media(max-width:480px){.a6{grid-template-columns:repeat(3,1fr)}}
 #nf:not(:has([name=cl][value=arcanista]:checked)) .xa,#nf:not(:has([name=cl][value=devoto]:checked)) .xd{display:none}
 #kp li{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0;border-top:1px solid var(--ln)}
-/* mesa: até dois blocos por linha, um por linha no celular */
-.mz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-@media(max-width:760px){.mz{grid-template-columns:minmax(0,1fr)}}
-.mz .zo{opacity:.55}
-.zi{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:2px 0;border-top:1px solid var(--ln);font-variant-numeric:tabular-nums}
+.nr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+#nrt{min-height:0;margin-bottom:8px}
+:root{--dz-a:var(--ac);--dz-l:var(--ln);--dz-m:var(--mt);--dz-f:var(--fl);--dz-bd:var(--bd);--dz-bg:var(--cd)}
+/* dados compartilhados (Dz). As cores vêm de --dz-*, definidas por cada arquivo */
+.dz{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.dz-tray{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px;min-height:84px}
+.dz-die{display:grid;justify-items:center;gap:1px;width:56px}
+.dz-die svg{width:56px;height:56px;overflow:visible}
+.dz-die :is(circle,polygon,rect){fill:color-mix(in srgb,var(--dz-a) 12%,transparent);stroke:var(--dz-a);stroke-width:3;stroke-linejoin:round;transition:fill .2s}
+.dz-die .dz-in{fill:none;stroke-width:1.5;opacity:.45}
+.dz-die text{fill:currentColor;font-family:system-ui,sans-serif;font-weight:600;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.dz-die small{font-size:10px;line-height:1;color:var(--dz-m)}
+.dz-die.x{opacity:.35}
+.dz-die.mx :is(circle,polygon,rect):not(.dz-in){fill:var(--dz-a)}.dz-die.mx text{fill:var(--dz-bg)}
+.dz-die.mn :is(circle,polygon,rect){stroke:var(--dz-bd)}
+.dz-n{align-self:center;font-size:13px;color:var(--dz-m)}
+.dz-res{text-align:center;margin:6px 0 12px}
+.dz-v{font-size:44px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dz-v.long{font-size:22px}.dz-v.mx{color:var(--dz-a)}.dz-v.mn{color:var(--dz-bd)}
+.dz-d{display:grid;gap:2px;margin-top:4px;font-size:13px;color:var(--dz-m);overflow-wrap:anywhere}
+.dz-d b,.dz-hr b{color:var(--dz-a)}
+.dz-f{display:flex;gap:6px}
+.dz-f input{flex:1;min-width:0;background:var(--dz-f);border:1px solid var(--dz-l);border-radius:6px;padding:7px 10px;font-size:15px}
+.dz-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.dz-w{margin-top:10px;text-align:center;font-size:12px;color:var(--dz-m)}
+.dz-t{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:15px;font-weight:600}
+.dz-t small{margin-left:auto;font-size:12px;font-weight:400;color:var(--dz-m)}
+.dz-h{list-style:none;margin:0;padding:0;max-height:min(62vh,640px);overflow:auto;overscroll-behavior:contain}
+.dz-h li{padding:6px 0;border-top:1px solid var(--dz-l);font-size:13px;overflow-wrap:anywhere}
+.dz-h li:first-child{border-top:0}
+.dz-hq{display:flex;gap:8px;font-size:12px;color:var(--dz-m)}
+.dz-hq time{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dz-m .dz-hq b{color:var(--dz-a)}
+.dz-hv{font-size:15px;font-variant-numeric:tabular-nums}
+.dz-hr,.dz-e{color:var(--dz-m)}
+.dz-bad{color:var(--dz-bd)}
+.dz-more{margin-top:8px;width:100%}
+.dz-help{font-size:13px;grid-column:1/-1}
+.dz-help summary{cursor:pointer;font-weight:600}
+.dz-help dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 6px}
+.dz-help dd{margin:0;color:var(--dz-m)}
+.dz-help code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--dz-f);border-radius:4px;padding:0 4px;white-space:nowrap}
+@media(max-width:520px){.dz-help dl{grid-template-columns:1fr}.dz-help dd{margin-bottom:6px}}
 #kp ul{list-style:none;padding:0}
 .fa{display:flex;justify-content:end;gap:8px;margin-top:14px}
 .ck{display:flex;gap:8px;align-items:center}
@@ -366,7 +404,6 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 <p class="mh lb ns">Ficha</p>
 <button data-a=mx class=ns></button>
 <button data-a=hm class=ns>Trocar de ficha</button>
-<button data-a=zj class=ns hidden></button>
 <button data-a=xs class=ns>Excluir ficha deste navegador</button>
 </div></dialog>
 
@@ -384,7 +421,9 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 <label class=f><span class=lb>Jogador(a)</span><input name=jo autocomplete=name></label>
 </div>
 <fieldset><legend>Classe</legend><div class=cls id=ncl></div></fieldset>
-<fieldset><legend>Atributos <span class=mut>(rolados à parte, 3 a 18)</span></legend><div class=a6 id=nat></div></fieldset>
+<fieldset><legend>Atributos <span class=mut>(3d6 cada, 3 a 18)</span></legend>
+<div class=nr><button type=button class=sm id=nra data-a=ra>Rolar 3d6 para todos</button><span class=note id=nrn style=margin:0></span></div>
+<div class=dz-tray id=nrt hidden aria-hidden=true></div><div class=a6 id=nat></div></fieldset>
 <fieldset class=xa><legend>Arcanista</legend>
 <div class=fg>
 <label class=f><span class=lb>Pergaminho 1</span><select name=s1 class=sp1></select></label>
@@ -427,6 +466,150 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 </dialog>
 
 <script>
+// ===== Servidor: Realtime Database do Firebase pela API REST, sem SDK =====
+/** URL do Realtime Database, como aparece no topo da aba Data do console (ex.: https://arden-vul-default-rtdb.firebaseio.com).
+ * Vazia: as rolagens ficam só neste aparelho e nada vai para o mestre. A mesma URL vai na ficha e nas ferramentas do mestre. */
+const FB='https://func-ficha-arden-vul-default-rtdb.firebaseio.com';
+const Fb=(()=>{
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ const u=(p,m)=>FB.replace(/\/+$/,'')+'/'+p+'.json'+(m?'?x-http-method-override='+m:'');
+ // POST com o método no parâmetro: requisição simples, sem preflight de CORS
+ const send=(p,m,b)=>fetch(u(p,m),{method:'POST',body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Error(r.status)});
+ /** Chave em ordem de tempo (horário em base 36 e sufixo aleatório): ordenar as chaves ordena por criação. */
+ const key=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ /** Aplica v no caminho p do cache, como pede o streaming. null apaga. __proto__ e afins vêm da rede e são ignorados. */
+ function setp(o,p,v){const k=p.split('/').filter(Boolean);if(k.some(x=>x=='__proto__'||x=='constructor'||x=='prototype'))return o;if(!k.length)return v&&typeof v=='object'?v:{};
+  let t=o;for(const x of k.slice(0,-1))t=t[x]&&typeof t[x]=='object'?t[x]:(t[x]={});v==null?delete t[k.at(-1)]:t[k.at(-1)]=v;return o}
+ /** Escuta o caminho p e chama f(cache, caminho, dado) a cada mudança. Sem conexão ou permissão, tenta de novo em 10 s. */
+ function listen(p,f){let es;const st={o:{},on:0,er:0,close(){st.x=1;es?.close()}};
+  const go=()=>{if(st.x)return;es=new EventSource(u(p));
+   const ev=(n,g)=>es.addEventListener(n,e=>{const {path,data}=JSON.parse(e.data);g(path,data);st.on=1;st.er=0;f(st.o,path,data)});
+   ev('put',(q,d)=>st.o=setp(st.o,q,d));ev('patch',(q,d)=>Object.entries(d||{}).forEach(([k,v])=>st.o=setp(st.o,q+'/'+k,v)));
+   const re=()=>{if(st.er||st.x)return;st.er=1;es.close();f(st.o);setTimeout(go,1e4)};
+   es.addEventListener('cancel',re);es.addEventListener('auth_revoked',re);es.onerror=()=>es.readyState==2&&re()};
+  go();return st}
+ const MES=2592e6,DIA=864e5;
+ const old=(p,f,ms)=>fetch(u(p)+'?orderBy=%22'+f+'%22&startAt=0&endAt='+(Date.now()-ms-9e5)).then(r=>r.ok?r.json():null).then(o=>Object.keys(o||{}));
+ const nul=a=>Object.fromEntries(a.map(k=>[k,null]));
+ /** Limpeza: rolagens com mais de 30 dias e fichas sem sinal há 1 dia, com os comandos do mestre para elas.
+  * O plano gratuito do Firebase não roda tarefas agendadas, então quem abre a página limpa. 15 min de margem para relógio adiantado. */
+ function gc(){old('rolagens','t',MES).then(k=>k.length&&send('','PATCH',nul(k.map(k=>'rolagens/'+k)))).catch(()=>{});
+  old('fichas','ts',DIA).then(k=>k.length&&send('','PATCH',nul(k.flatMap(k=>['fichas/'+k,'cmd/'+k])))).catch(()=>{})}
+ if(FB){gc();setInterval(gc,36e5)}
+ return {esc,send,key,listen,MES}})();
+
+// ===== Dados: fórmulas no formato do Rollem (rollem.rocks/docs/syntax), animação e histórico compartilhado =====
+const Dz=(()=>{const {esc}=Fb,$i=id=>document.getElementById(id),RM=matchMedia('(prefers-reduced-motion: reduce)');
+ const d=s=>1+Math.floor(Math.random()*s);
+ // dado com modificadores colados (4d6k3, d6!, d20c19), Burning Wheel (B4), número ou operador
+ const TK=/\s*(?:(\d*)d(\d+|%|f)((?:!\d*|ns|[kd][hl]?\d+|c\d+|[dt]?aro)*)|([bgw])(\d+)(!?)|(\d+)|(\+\+|--|<<|>>|<=|>=|[-+*\/()<>=]))/iy;
+ /** Uma fórmula. O texto que sobra depois dela é rótulo. @returns {{v:string,t:string,d:object[]}} t: detalhe, ~x~ descartado, **x** destacado */
+ function calc(src){let p=0;const all=[];
+  const pk=()=>{TK.lastIndex=p;const m=TK.exec(src);return m&&{m,end:TK.lastIndex,op:m[8]}};
+  const opIs=(...a)=>{const t=pk();return t&&a.includes(t.op)?(p=t.end,t):null};
+  const fp=P=>'['+P.map(x=>{let s=x.s=='F'&&x.v>=-1&&x.v<=1?'−0+'[x.v+1]:String(x.v);if(x.b)s='**'+s+'**';return x.x?'~'+s+'~':s}).join(', ')+']';
+  const tot=P=>P.reduce((a,x)=>a+(x.x?0:x.v),0);
+  const cnt=(a,op,y)=>{const c=a.p.filter(x=>!x.x&&(op=='>>'?x.v>=y:x.v<=y)).length;return {v:c,t:`${a.t} ${op=='>>'?'≥':'≤'} ${y}: ${c} sucesso${c==1?'':'s'}`}};
+  function dice(nS,sS,md){const n=nS?+nS:1,F=/f/i.test(sS),s=F?3:sS=='%'?100:+sS;
+   if(n<1||n>100)throw Error('use de 1 a 100 dados');if(s<1||s>1e4)throw Error('use dados de 1 a 10.000 lados');
+   let ex=0,ns=0,kd=null,cr=0,aro=0;
+   for(const m of md.matchAll(/!(\d*)|ns|([kd])([hl]?)(\d+)|c(\d+)|[dt]?aro/gi)){const w=m[0].toLowerCase();
+    if(w[0]=='!')ex=m[1]?+m[1]:s;else if(w=='ns')ns=1;else if(m[2]){const t=m[2].toLowerCase();kd=[t,m[3].toLowerCase()||(t=='k'?'h':'l'),+m[4]]}else if(m[5])cr=+m[5];else aro=1}
+   if(ex&&(F||ex<2))throw Error('a explosão precisa de valor 2 ou mais');
+   const P=[];let q=n,lim=100;
+   const add=()=>{const v=F?d(3)-2:d(s);P.push({s:F?'F':s,n:v,v});if(ex&&v>=ex&&lim-->0)q++};
+   while(q-->0)add();
+   // Tunnels & Trolls (aro): todos iguais, rola o grupo de novo e soma
+   for(let k=0,G=P;aro&&n>1&&k<20&&G.every(x=>x.n==G[0].n);k++){const i=P.length;q=n;while(q-->0)add();G=P.slice(i)}
+   if(!ns)P.sort((a,b)=>b.v-a.v);
+   if(kd){const [t,h,c]=kd,o=[...P].sort((a,b)=>a.v-b.v),L=o.length;
+    (t=='k'?h=='h'?o.slice(0,Math.max(0,L-c)):o.slice(c):h=='h'?o.slice(Math.max(0,L-c)):o.slice(0,c)).forEach(x=>x.x=1)}
+   if(cr)P.forEach(x=>x.b=x.n>=cr);
+   all.push(...P);if(all.length>1e3)throw Error('dados demais numa rolagem');return {v:tot(P),t:fp(P),p:P}}
+  function atom(){const t=pk();if(!t||t.op&&t.op!='(')throw Error('esperava um número ou um dado');p=t.end;const m=t.m;
+   if(t.op){const a=sum();if(!opIs(')'))throw Error('falta fechar o parêntese');return {...a,t:'('+a.t+')'}}
+   if(m[7])return {v:+m[7],t:m[7]};if(m[2])return dice(m[1],m[2],m[3]);
+   return cnt(dice(m[5],'6',m[6]),'>>',{b:4,g:3,w:2}[m[4].toLowerCase()])}
+  const un=()=>opIs('-')?(a=>({v:-a.v,t:'−'+a.t}))(un()):atom();
+  function pool(){let a=un(),t;while(t=opIs('++','--','<<','>>')){const b=un();if(!a.p)throw Error(t.op+' precisa de dados à esquerda');
+    if(t.op=='++'||t.op=='--'){a.p.forEach(x=>x.v+=t.op=='++'?b.v:-b.v);a={v:tot(a.p),t:fp(a.p),p:a.p}}else a=cnt(a,t.op,b.v)}return a}
+  function prod(){let a=pool(),t;while(t=opIs('*','/')){const b=pool();if(t.op=='/'&&!b.v)throw Error('divisão por zero');a={v:t.op=='*'?a.v*b.v:Math.floor(a.v/b.v),t:a.t+' '+t.op+' '+b.t}}return a}
+  function sum(){let a=prod(),t;while(t=opIs('+','-')){const b=prod();a={v:t.op=='+'?a.v+b.v:a.v-b.v,t:a.t+(t.op=='+'?' + ':' − ')+b.t}}return a}
+  // comparação só no fim, como no Rollem
+  const a=sum(),t=opIs('<','<=','>','>=','=');
+  if(!t)return {v:String(a.v),t:a.t,d:all};
+  const b=sum(),ok={'<':a.v<b.v,'<=':a.v<=b.v,'>':a.v>b.v,'>=':a.v>=b.v,'=':a.v==b.v}[t.op];
+  return {v:ok?'Sucesso':'Falha',t:`${a.t} → ${a.v} ${t.op} ${b.v}`,d:all}}
+ /** Entrada completa: N#fórmula repete, [fórmula] no meio do texto rola cada colchete. @returns {{v,r,d}} */
+ function evalAll(src){src=String(src).trim();if(!src)throw Error('digite uma fórmula');
+  const R=[],j=v=>({v,r:R.map(o=>o.t).join(' · '),d:R.flatMap(o=>o.d)});
+  if(/\[[^\]]+\]/.test(src))return j(src.replace(/\[([^\]]+)\]/g,(_,x)=>{const o=calc(x);R.push(o);return '['+o.v+']'}));
+  const m=src.match(/^(\d+)\s*#\s*([^]+)$/);
+  if(m){if(m[1]<1||m[1]>20)throw Error('repita de 1 a 20 vezes');for(let k=0;k<m[1];k++)R.push(calc(m[2]));return j(R.map(o=>o.v).join(', '))}
+  R.push(calc(src));return j(R[0].v)}
+
+ // ----- desenho: um polígono por tipo de dado, número no meio -----
+ const ng=(n,r=47)=>Array.from({length:n},(_,k)=>{const a=(k/n-.25)*2*Math.PI;return (50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1)}).join(' ');
+ const CI='<circle cx=50 cy=50 r=44 />',SQ='<rect x=7 y=7 width=86 height=86 rx=14 />';
+ const SH={2:CI,4:'<polygon points="50,5 96,90 4,90"/>',6:SQ,8:`<polygon points="${ng(4)}"/>`,10:'<polygon points="50,4 95,41 50,96 5,41"/>',12:`<polygon points="${ng(5)}"/>`,
+  20:`<polygon points="${ng(6)}"/><polygon class=dz-in points="${ng(3,30)}"/>`,100:`<polygon points="${ng(10)}"/>`,F:SQ};
+ const face=(s,n)=>s=='F'?'−0+'[n+1]||String(n):String(n);
+ const cls=x=>'dz-die'+(x.x?' x':'')+(x.s==20&&x.n==20?' mx':x.s==20&&x.n==1?' mn':'');
+ const die=x=>`<span class="${cls(x)}"><svg viewBox="0 0 100 100">${SH[x.s]||CI}<text x=50 y=${x.s==4?64:52} style=font-size:${x.s==4||x.s>=100?30:40}px>${face(x.s,x.n)}</text></svg><small>${x.s=='F'?'dF':'d'+x.s}</small></span>`;
+ /** Desenha os dados em el e gira cada um com o número trocando até parar. Resolve quando todos param. */
+ function anim(el,D){if(!el)return Promise.resolve();const L=D.slice(0,40);
+  el.innerHTML=L.map(x=>die({s:x.s,n:x.n})).join('')+(D.length>40?`<span class=dz-n>+${D.length-40}</span>`:'');
+  return Promise.all(L.map((x,i)=>new Promise(res=>{const e=el.children[i],t=e.querySelector('text'),fin=()=>{t.textContent=face(x.s,x.n);e.className=cls(x);res()};
+   if(RM.matches)return fin();
+   const ms=560+Math.min(i,12)*45,iv=setInterval(()=>t.textContent=face(x.s,x.s=='F'?d(3)-2:d(x.s)),55);
+   e.firstChild.animate([{transform:`rotate(${(i%2?1:-1)*(300+d(240))}deg) scale(.55)`,opacity:.3},{transform:'none',opacity:1}],{duration:ms,easing:'cubic-bezier(.2,.9,.25,1)'});
+   setTimeout(()=>{clearInterval(iv);fin()},ms*.8)})))}
+ // dados guardados como "6:3 6:1x 20:17": lados, valor natural e x se descartado. Até 40
+ const pack=D=>D.slice(0,40).map(x=>x.s+':'+x.n+(x.x?'x':'')).join(' ');
+ const unpack=s=>String(s||'').split(' ').map(w=>{const [a,b]=w.split(':');return {s:a=='F'?'F':+a,n:parseInt(b),x:w.endsWith('x')}}).filter(x=>Number.isFinite(x.n)&&(x.s=='F'||x.s>0));
+
+ // ----- histórico: rolagens/CHAVE = {q quem, p personagem, e fórmula, v resultado, r detalhe, d dados, m mestre, t horário do servidor} -----
+ const cfg={who:()=>({q:'Sem nome',p:''}),cls:{btn:'',card:'',pri:''},log:null,fail:null};
+ let R={},st=null,last=null,lim=200,ld=0,seq=0;const own=new Set();
+ const mk=r=>esc(r).replace(/~([^~]*)~/g,'<s>$1</s>').replace(/\*\*([^*]*)\*\*/g,'<b>$1</b>');
+ const who=x=>esc(x.q)+(x.p?' · '+esc(x.p):'');
+ const when=t=>{const D=new Date(+t||0),h=D.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return D.toDateString()==new Date().toDateString()?h:D.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+h};
+ /** Mostra a rolagem k no topo. a: anima os dados e só então revela o resultado. */
+ function show(k,a){const x=R[k],v=$i('dzv');if(!x||!v)return;const D=unpack(x.d),n=++seq,
+  fill=()=>{if(n!=seq)return;const o=D.length==1&&D[0].s==20?D[0].n:0;v.textContent=x.v;v.className='dz-v'+(String(x.v).length>12?' long':'')+(o==20?' mx':o==1?' mn':'');
+   $i('dzd').innerHTML=`<span>${mk(x.r)}</span><small>${who(x)} · ${esc(x.e)}</small>`};
+  if(!a){$i('dzt').innerHTML=D.slice(0,40).map(die).join('');return fill()}
+  v.textContent='…';v.className='dz-v';$i('dzd').innerHTML='';anim($i('dzt'),D).then(fill)}
+ function hist(){const h=$i('dzh');if(!h)return;const now=Date.now(),L=Object.entries(R).filter(([,x])=>x&&typeof x=='object'&&now-(+x.t||0)<Fb.MES).sort((a,b)=>(+b[1].t||0)-(+a[1].t||0));
+  h.innerHTML=L.slice(0,lim).map(([,x])=>`<li${x.m?' class=dz-m':''}><div class=dz-hq><b>${who(x)}</b><time>${when(x.t)}</time></div><div><b class=dz-hv>${esc(x.v)}</b> <span class=dz-hr>${esc(x.e)}: ${mk(x.r)}</span>${x.f?' <span class=dz-bad>não enviada</span>':''}</div></li>`).join('')||'<li class=dz-e>Nenhuma rolagem nos últimos 30 dias.</li>';
+  h.nextElementSibling.hidden=L.length<=lim;
+  $i('dzs').textContent=!FB?'só neste aparelho':st?.er?'sem conexão, tentando de novo':st?.on?'ao vivo · últimos 30 dias':'conectando…'}
+ /** Grava a rolagem x ({q,p,e,v,r,d,m}) e mostra na hora. A chave é feita aqui para o eco do servidor não animar de novo. */
+ function post(x){const k=Fb.key(),o={q:String(x.q),p:String(x.p||''),e:String(x.e),v:String(x.v),r:String(x.r),d:pack(x.d||[]),...(x.m?{m:1}:{})};
+  own.add(k);R[k]={...o,t:Date.now()};last=k;show(k,1);hist();cfg.log?.(o);
+  if(FB)Fb.send('rolagens/'+k,'PUT',{...o,t:{'.sv':'timestamp'}}).catch(()=>{if(R[k])R[k].f=1;hist();cfg.fail?.()});return k}
+ function roll(src){let o;try{o=evalAll(src)}catch(x){const v=$i('dzv');if(v){v.textContent='erro';v.className='dz-v';$i('dzd').innerHTML=`<span>${esc(x.message)}</span>`}return}
+  post({...cfg.who(),e:String(src).trim(),...o})}
+ // rolagem nova de outra pessoa, ao vivo: anima também
+ const onEv=(o,p,v)=>{R=o;if(ld&&/^\/[^/]+$/.test(p||'')&&v&&typeof v=='object'&&!own.has(p.slice(1)))show(last=p.slice(1),1);ld=1;hist()};
+ /** Depois de pôr view() na página: abre a escuta (uma vez) e preenche resultado e histórico. */
+ function mount(){if(!st&&FB)st=Fb.listen('rolagens',onEv);const w=cfg.who(),e=$i('dzw');if(e)e.textContent='Rolando como '+w.q+(w.p?' · '+w.p:'');if(last)show(last);hist()}
+ const HELP=[['d20 · 3d6 · d%','dados de Y lados. d% é d100'],['2d6+3 · d8*2 · (d6+1)/2','conta com + − * / e parênteses. A divisão arredonda para baixo'],
+  ['4d6k3 · 2d20kl1','mantém os maiores (k ou kh) ou os menores (kl)'],['4d6d1 · 4d6dh1','descarta os menores (d ou dl) ou os maiores (dh)'],
+  ['d6! · d10!8','explode no máximo, ou no valor dado ou acima: rola mais um'],['d20c19','destaca 19 ou mais'],['4d6++1 · 4d6--1','soma ou subtrai de cada dado'],
+  ['10d6>>5 · 10d6<<2','conta os dados ≥ 5 ou ≤ 2'],['d20+5 >= 15','compara no fim (<, <=, >, >=, =): Sucesso ou Falha'],['6#4d6d1','repete 6 vezes'],
+  ['4dF','Fate: −, 0 ou +'],['B4 · G4 · W4','Burning Wheel: 4d6 contando ≥ 4, ≥ 3 ou ≥ 2. Com ! explode'],['2d6daro','rola o grupo de novo e soma quando todos saem iguais'],
+  ['4d6ns','não ordena os dados'],['d20+2 ataque','o texto depois da fórmula vira rótulo'],['ataquei [d20+2] e causei [d8]','rola cada colchete no meio do texto']];
+ const view=()=>{const c=cfg.cls;return `<div class=dz><section class="${c.card}"><div class=dz-tray id=dzt aria-hidden=true></div><div class=dz-res aria-live=polite><div class=dz-v id=dzv>—</div><div class=dz-d id=dzd></div></div>
+<form id=dzf class=dz-f><input name=x aria-label="Fórmula dos dados" placeholder="ex.: 2d6+3, 4d6k3, d20 ataque" autocomplete=off spellcheck=false><button class="${c.pri}">Rolar</button></form>
+<div class=dz-k>${[2,4,6,8,10,12,20,100].map(s=>`<button type=button class="${c.btn}" data-dz=d${s}>d${s}</button>`).join('')}</div><p class=dz-w id=dzw></p></section>
+<section class="${c.card}"><h3 class=dz-t>Histórico <small id=dzs></small></h3><ol class=dz-h id=dzh></ol><button type=button class="${c.btn} dz-more" data-dz=+ hidden>Mostrar mais antigas</button></section>
+<details class="${c.card} dz-help"><summary>Comandos</summary><dl>${HELP.map(([a,b])=>`<dt><code>${a.split(' · ').join('</code> <code>')}</code></dt><dd>${b}</dd>`).join('')}</dl><p>Dados riscados foram descartados.</p></details></div>`};
+ document.addEventListener('submit',e=>{if(e.target.id!='dzf')return;e.preventDefault();roll(e.target.x.value)});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-dz]');if(!b)return;if(b.dataset.dz=='+'){lim+=200;hist()}else roll(b.dataset.dz)});
+ return {cfg,view,mount,post,anim,d,calc:evalAll}})();
+</script>
+<script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?0:n};
@@ -434,13 +617,6 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const rnd=n=>Math.round(n*100)/100;
 const fmt=n=>rnd(n).toLocaleString('pt-BR');
 const sg=n=>(n<0?'−':'+')+Math.abs(n);
-/** Mesa: URL do Realtime Database do Firebase, como aparece no topo da aba Data do console (ex.: https://ardenvul-default-rtdb.firebaseio.com).
- * Vazia, a opção "Entrar numa mesa" não aparece. Regras do banco (aba Rules): quem sabe o código da mesa lê e grava nela. Só se listam e apagam
- * mesas inteiras paradas há 5 horas (18000000 ms), pela limpeza em mzGC().
- * {"rules":{"mesas":{".indexOn":"t",".read":"query.orderByChild == 't' && query.endAt <= now - 18000000","$mesa":{".read":"$mesa.length >= 6",
- *  ".write":"$mesa.length >= 6 && !newData.exists() && (!data.child('t').exists() || data.child('t').val() <= now - 18000000)",
- *  "t":{".write":"$mesa.length >= 6",".validate":"newData.val() == now"},"$ficha":{".write":"$mesa.length >= 6",".validate":"newData.hasChildren(['g', 'ts'])"}}}}} */
-const FB='https://ficha-arden-vul-server-default-rtdb.firebaseio.com';
 const LS='av-fichas',AK='av-a',FSZ=CSS.supports('field-sizing','content');
 const E='cubic-bezier(.23,1,.32,1)',XE='cubic-bezier(.4,0,1,1)',RM=matchMedia('(prefers-reduced-motion: reduce)');
 /** Número de um texto exibido ("−1", "1.234", "3/5"), para saber se o valor subiu ou desceu. */
@@ -851,14 +1027,15 @@ ${ne==k?`<label class=f><span class=lb>Título</span><input data-nt=${k} data-f=
 
 function help(){return `<div class=dh><b>Como usar a ficha</b><button class="ic hb" data-a=cx aria-label=Fechar autofocus>&#10005;</button></div>
 <h3>Salvar e carregar</h3><ul><li>Com o salvamento automático ligado (padrão), a ficha fica guardada neste navegador e aparece na tela inicial.</li><li><b>Exportar ficha</b>, em Opções, salva um arquivo .json ou copia o código da ficha para mandar no chat do grupo. Guarde um dos dois: é o backup e o jeito de levar a ficha para outro aparelho. <b>Carregar ficha</b> abre o arquivo ou o código colado.</li><li>Com uma ficha aberta, tocar em ARDEN VUL no topo troca de ficha.</li><li>Limpar os dados do navegador apaga as fichas que não foram exportadas. O Safari faz isso sozinho após 7 dias sem visitar o site. A tela inicial mostra quando cada ficha foi exportada pela última vez.</li><li>Títulos com seta abrem e fecham os detalhes da seção. A ficha lembra a escolha neste navegador.</li><li>No celular, dentro da ficha, as abas, Desfazer, Tela cheia, Ajuda e as opções ficam no menu, à direita do topo. O X volta da ajuda para o menu e do menu para a aba.</li><li><b>&#8630;</b> no topo (Desfazer, no menu do celular) ou Ctrl+Z desfaz a última alteração. Exclusões de item, anotação e feitiço podem ser desfeitas.</li><li>Recarregar a página reabre a mesma ficha e aba. O botão Voltar do navegador volta para a aba anterior.</li></ul>
-<h3>Criação</h3><ul><li>Os atributos são rolados à parte e digitados. Nível, PV máximo, acerto, salvaguardas, CA, idiomas, capangas e classe de peso são calculados.</li><li>O kit da classe usa os 15 ciclos de prata. O troco vai para o primeiro saco. O Símbolo Sagrado do Devoto e os 2 pergaminhos do Arcanista são itens de classe, fora do orçamento.</li><li>O nível sobe sozinho quando a experiência alcança a tabela, e o PV atual recebe o aumento do PV máximo. O campo <b>+ XP</b> soma ao total.</li><li>As salvaguardas mostradas já incluem a penalidade do Desgaste. As armas no Corpo mostram o acerto, sem os bônus positivos quando não há proficiência.</li></ul>
+<h3>Criação</h3><ul><li>Os atributos são digitados ou rolados com <b>Rolar 3d6 para todos</b>, que pede o nome do jogador, rola os seis de uma vez e entra no histórico da aba Dados. Essa rolagem só pode ser feita uma vez por ficha nova e os valores não mudam. Nível, PV máximo, acerto, salvaguardas, CA, idiomas, capangas e classe de peso são calculados.</li><li>O kit da classe usa os 15 ciclos de prata. O troco vai para o primeiro saco. O Símbolo Sagrado do Devoto e os 2 pergaminhos do Arcanista são itens de classe, fora do orçamento.</li><li>O nível sobe sozinho quando a experiência alcança a tabela, e o PV atual recebe o aumento do PV máximo. O campo <b>+ XP</b> soma ao total.</li><li>As salvaguardas mostradas já incluem a penalidade do Desgaste. As armas no Corpo mostram o acerto, sem os bônus positivos quando não há proficiência.</li></ul>
 <h3>Inventário</h3><ul><li><b>Corpo</b> guarda armas, armaduras, anéis, colares, e também mochilas, sacos e bolsas de cinto vestidos. O limite é o peso máximo da classe de peso D da classe.</li><li>Cada contêiner mostra quanto ocupa da capacidade. Um contêiner especial pode ter redução de peso: o conteúdo pesa menos para quem o carrega.</li><li>Toque no nome de um item para <b>Editar</b>, <b>Renomear</b>, <b>Mover para…</b> ou <b>Excluir</b>. Nos quadros de contêiner, o mesmo menu fica no <b>&#8943;</b>, inclusive nos guardados fora, para trazê-los de volta. Com mais de uma unidade, a ficha pergunta quantas mover. Contêineres levam o conteúdo junto.</li><li>A seta ao lado do nome mostra a descrição do item.</li><li><b>Guardado fora</b> serve para o baú do ponto seguro, um quarto ou o banco. Nada ali conta no peso.</li><li>A classe de peso (A a D) vem da soma de tudo o que está com o personagem e define o movimento. Desgaste de 5 ou mais reduz a classe.</li><li><b>Comprar</b> adiciona o item e desconta o preço un. (cc) vezes a quantidade das moedas carregadas, no valor exato quando dá. Se faltar troco, usa uma moeda maior e o troco volta em ouro, prata e cobre no mesmo contêiner dela. O preço vem do comércio e pode ser alterado. <b>Adicionar</b> ignora o preço. Moedas do mesmo tipo no mesmo lugar viram uma pilha só.</li><li>Armas de disparo no Corpo mostram a munição carregada: pedras, flechas ou virotes.</li><li><b>Editar</b> abre a edição do item: peso por unidade, local, capacidade, redução de peso, CA, moeda, tipo-base e notas. O tipo-base mantém uma arma, munição ou armadura renomeada (ex.: Espada do avô) na proficiência, no acerto e na contagem de munição. <b>Copiar código do item</b> gera um texto para colar na ficha de outro jogador com <b>Colar código</b>.</li></ul>
 <h3>Magia</h3><ul><li>A aba aparece para Arcanista e Devoto. Lutador, Andarilho e Ladino podem ligá-la em <b>Opções</b> e definir lista arcana e/ou divina, espaços de feitiço, nível máximo e divindade. O Feitiço Representante é só do Devoto.</li><li> Decorar respeita os Espaços de Feitiço e o nível máximo. Conjurar remove o feitiço da mente.</li><li><b>Novo feitiço</b>, no fim de cada lista, cria um feitiço desta ficha. Ele aparece no nível escolhido e pode ser decorado. O ✕ ao lado do nome o exclui.</li><li>O nome de cada feitiço abre a página dele no Notion. <b>Novo ritual</b> zera os usos do Feitiço Representante.</li></ul>
 <h3>Anotações</h3><ul><li>Cada anotação abre e fecha. Use Editar para escrever em Markdown.</li></ul>
-<h3>Mesa</h3><ul><li><b>Entrar numa mesa</b>, em Opções, liga esta ficha a um código. Quem cria a mesa mantém o código sugerido e passa para o grupo. Os outros entram com o mesmo código.</li><li>A aba <b>Mesa</b> mostra as fichas dos outros jogadores: PV, CA, Desgaste, Carga, peso carregado e os itens no corpo, por contêiner. Elas se atualizam sozinhas.</li><li>A sua ficha é enviada a cada alteração e uma vez por minuto, sem as anotações. Ao fechar a página, os outros continuam vendo o último estado, esmaecido e com "offline desde" e o horário. <b>Sair da mesa</b> apaga a sua ficha da mesa.</li><li>Uma ficha sem sinal há 5 horas é apagada da mesa. Uma mesa inteira parada há 5 horas também. Entrar de novo com o mesmo código recria a mesa.</li><li>Quem tem o código vê a mesa. Não use dados pessoais nos nomes.</li></ul>`}
+<h3>Dados</h3><ul><li>A aba <b>Dados</b> rola com os comandos do Rollem (lista em Comandos, na própria aba). Cada rolagem aparece na hora para todos os jogadores e o mestre, com o nome do jogador e do personagem.</li><li>O histórico fica guardado por 30 dias. Preencha Jogador(a) na aba Personagem para as rolagens saírem com o seu nome.</li></ul>
+<h3>Mestre</h3><ul><li>Com a ficha aberta, ela vai para o mestre a cada alteração e uma vez por minuto, sem as anotações. Os outros jogadores não a veem.</li><li>O mestre pode mudar PV, Desgaste e itens. A mudança chega na hora com a ficha aberta, ou quando você abrir a ficha de novo, e ↶ desfaz.</li><li>Uma ficha sem sinal há 1 dia sai do servidor. Abrir a ficha envia de novo.</li></ul>`}
 
-function tabs(){return [['p','Personagem'],['i','Inventário'],...(C().mg||S.mx.on?[['g','Magia']]:[]),['c','Classe'],['n','Anotações'],...(mz()?[['z','Mesa']]:[])]}
-const VIEWS={p:pers,i:inv,g:mag,c:cls,n:notes,z:mesa};
+function tabs(){return [['p','Personagem'],['i','Inventário'],...(C().mg||S.mx.on?[['g','Magia']]:[]),['c','Classe'],['n','Anotações'],['r','Dados']]}
+const VIEWS={p:pers,i:inv,g:mag,c:cls,n:notes,r:()=>Dz.view()};
 const tbh=()=>tabs().map(([k,n])=>`<button data-a=tb data-v=${k}${tab==k?' aria-current=page':''}>${n}</button>`).join('');
 /** Menu do celular: página sobre a aba atual. v 1 = menu (resumo, abas, ações e as opções, movidas do diálogo), 2 = texto de ajuda. Fechar devolve opções e ajuda aos diálogos. */
 const back=()=>{$('#op').append($('#opx'));$('#hp').append($('#hpx'))};
@@ -872,13 +1049,13 @@ function mn2(v,m,b){if(v)back();
  else if(m.contains(document.activeElement))b.focus();
  m.scrollTop=0;m.hidden=!v;b.setAttribute('aria-expanded',!!v);$('#m').inert=!!v}
 function render(){
- cbClose();mn(0);if($('#im').matches(':popover-open'))$('#im').hidePopover();mzSub();
+ cbClose();mn(0);if($('#im').matches(':popover-open'))$('#im').hidePopover();cmdSub();
  $('#bt').disabled=!S;
  if(!S){document.body.classList.add('hm');$('#tb').innerHTML='';$('#cn').textContent='';$('#m').innerHTML=home();rt=ip=null;sync();return}
  document.body.classList.remove('hm');const T=tabs(),ix=k=>T.findIndex(t=>t[0]==k);if(!T.some(t=>t[0]==tab))tab='p';
  $('#tb').innerHTML=tbh()+'<span id=ti aria-hidden=true></span>';ind(1);
  const seen=new Set([...$$('#m [data-n]')].map(e=>e.dataset.n));
- lv0=lvl();pm0=C().pv[lv0-1];const D=derive();$('#m').innerHTML=VIEWS[tab](D);out(D,1);
+ lv0=lvl();pm0=C().pv[lv0-1];const D=derive();$('#m').innerHTML=VIEWS[tab](D);out(D,1);if(tab=='r')Dz.mount();
  // linha nova (item, feitiço, anotação) entra descendo e desfocando, como a troca de rótulo do interior.dev
  if(rt==tab&&!RM.matches)$$('#m [data-n]').forEach(e=>seen.has(e.dataset.n)||e.animate({opacity:[0,1],translate:['0 -4px','0 0'],filter:['blur(3px)','blur(0)']},{duration:300,easing:E}));if(!FSZ)$$('main textarea').forEach(grow);
  // troca de aba: o painel entra pelo lado da aba escolhida
@@ -892,7 +1069,7 @@ function out(D=derive(),f){$$('[data-o]').forEach(e=>{const v=String(D[e.dataset
  // números em destaque entram pelo lado da mudança: de cima se o valor caiu, de baixo se subiu
  if(!o&&v&&!f&&e.matches('.warn'))e.animate({opacity:[0,1],translate:['0 '+(RM.matches?0:-4)+'px','0 0']},{duration:240,easing:E});
  if(o&&e.matches('#sm b,.big>*'))e.animate(RM.matches?{opacity:[0,1]}:{opacity:[0,1],translate:['0 '+(nv(v)<nv(o)?-.85:.85)+'em','0 0'],filter:['blur(5px)','blur(0)']},{duration:300,easing:E})});$$('[data-p]').forEach(e=>e.style.setProperty('--p',(D[e.dataset.p]||0)+'%'));
- $$('[data-w]').forEach(e=>e.classList.toggle('bad',!!D[e.dataset.w]));$$('[data-ov]').forEach(e=>e.classList.toggle('over',!!D['lw_'+e.dataset.ov]));$('#cn').textContent=S.no||'Sem nome';if(es)mzPub()}
+ $$('[data-w]').forEach(e=>e.classList.toggle('bad',!!D[e.dataset.w]));$$('[data-ov]').forEach(e=>e.classList.toggle('over',!!D['lw_'+e.dataset.ov]));$('#cn').textContent=S.no||'Sem nome';pub()}
 
 // ===== Persistência =====
 /** Marca uma alteração e guarda o estado anterior para desfazer. Digitação com menos de 1 s entre teclas vira um passo só. f força um passo novo. */
@@ -940,7 +1117,7 @@ async function imp(s){flush();const cur=fix(lsRead()[s.id]);
  $('#op').close();openS(s,'p');save();$('#m').scrollTo(0,0);ok('Ficha carregada')}
 /** Texto do botão de magia em Opções. Some nas classes que já têm magia. */
 /** Textos das opções que dependem da ficha. */
-function opt(){if(S){$('[data-a=ex]').textContent='Exportar ficha · '+ago(S.bk);mxt();const b=$('[data-a=zj]');b.hidden=!FB;b.textContent=mz()?'Sair da mesa '+mz():'Entrar numa mesa'}}
+function opt(){if(S){$('[data-a=ex]').textContent='Exportar ficha · '+ago(S.bk);mxt()}}
 function mxt(){const b=$('[data-a=mx]');b.hidden=!!C().mg;b.textContent='Aba Magia: '+(S.mx.on?'ligada':'desligada')}
 function setth(v){document.documentElement.dataset.t=v||'';$('meta[name=color-scheme]').content=v||'light dark';try{v?localStorage.setItem('av-t',v):localStorage.removeItem('av-t')}catch(e){}
  $$('#th button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==(v||'')))}
@@ -962,61 +1139,54 @@ function addItem(n,q,w,to){const c=CAT.get(n),b=fi({n,q,w:w===''?c?.w:w,c:to,t:c
 /** Move x para "to". Numa pilha, pergunta quantas unidades. @returns {Promise<boolean>} se moveu */
 async function relocate(x,to){let n=x.q;if(!isC(x)&&x.q>1){const r=await ask(`Quantos de "${x.n}" mover? (1 a ${x.q})`,x.q,'Mover');n=Math.min(x.q,Math.floor(num(r)));if(r==null||n<1)return false}move(x,to,n);return true}
 
-// ===== Mesa: fichas dos outros jogadores pelo Firebase Realtime Database =====
-// Sem SDK: a API REST aceita EventSource para receber mudanças e POST com x-http-method-override para gravar (requisição simples, sem preflight de CORS).
-// Cada ficha grava só o próprio resumo em mesas/CÓDIGO/ID_DA_FICHA e o horário da mesa em mesas/CÓDIGO/t. O código da mesa fica por ficha neste navegador (av-mz).
-// Aberta, a ficha reenvia o resumo a cada minuto: sem sinal há 2,5 min, o bloco aparece offline. Sem sinal há 5 h, a ficha ou a mesa é apagada (mzGC).
-let MZ={},MZS={},es=null,mzT,mzJ='';try{MZ=JSON.parse(localStorage.getItem('av-mz'))||{}}catch(e){}
-const mzSave=()=>{try{localStorage.setItem('av-mz',JSON.stringify(MZ))}catch(e){}};
-const mz=()=>FB&&S&&MZ[S.id];
-const mzU=(p,m)=>FB.replace(/\/+$/,'')+'/mesas/'+p+'.json'+(m?'?x-http-method-override='+m:'');
-/** Código novo: AV- e 6 caracteres sem 0/O e 1/I. 256 é múltiplo de 32, então b%32 não favorece nenhum. */
-const mzNew=()=>'AV-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
-/** O que os outros veem: o resumo do topo, o peso com o limite da classe atual e os itens no corpo por contêiner. Sem anotações. */
-function resumo(D){const c=C(),k=D.wk;
- return {no:S.no,jo:S.jo,cl:c.n,lv:D.lv,pv:D.pvt,ca:D.ca,dg:D.dgt,we:D.we,pt:D.pt,
+// ===== Mestre: a ficha aberta vai para fichas/ID (sem anotações). As alterações do mestre chegam como comandos em cmd/ID =====
+// Aberta, a ficha reenvia a cada minuto: sem sinal há 2,5 min, o mestre a vê offline. Sem sinal há 1 dia, sai do servidor (Fb.gc).
+let pubT,pubJ='',pubE=0,cmdS=null;
+/** O que o mestre vê: o resumo do topo, os locais possíveis e os itens de cada local, com peso efetivo. */
+function resumo(D){const c=C(),k=D.wk,it=p=>kids(p).map(x=>({i:x.i,n:x.n,q:x.q,w:x.w,d:x.d,e:D['iw_'+x.i],...(isC(x)?{k:1}:{})}));
+ const g=[['corpo','Corpo',D.pt+' / '+fmt(c.pc[3])+' c'],...[...tree('corpo'),...tree('fora')].map(({x,path})=>[x.i,[...path.slice(1),x.n].join(' › ')+(root(x)=='fora'?' (fora)':''),fmt(load(x.i))+(x.cap?' / '+fmt(x.cap):'')+' c']),
+  ...(kids('fora').length?[['fora','Fora, sem local','']]:[])];
+ return {no:S.no,jo:S.jo,cl:c.n,lv:D.lv,pv:num(S.pv),pvm:D.pvm,ca:D.ca,dg:S.dg.map(num),dgt:D.dgt,dge:D.dge,we:D.we,pt:D.pt,
   nx:k<0?'acima do máximo de '+fmt(c.pc[3])+' c':k<3?'ABCD'[k+1]+' acima de '+fmt(c.pc[k])+' c':'imóvel acima de '+fmt(c.pc[3])+' c',
-  g:[['corpo','Corpo',D.pt+' / '+fmt(c.pc[3])+' c'],...tree('corpo').map(({x,path})=>[x.i,[...path.slice(1),x.n].join(' › '),fmt(load(x.i))+(x.cap?' / '+fmt(x.cap):'')+' c'])]
-   .map(([i,n,l])=>({n,l,it:kids(i).filter(x=>!isC(x)).map(x=>({n:x.n,q:x.q}))}))}}
-/** Envia o resumo 700 ms depois da última alteração, só se mudou. Chamado pelo out(), que roda a cada mudança na ficha, e a cada minuto pelo mzTick(). */
-function mzPub(){clearTimeout(mzT);mzT=setTimeout(()=>{const z=mz();if(!z)return;const o=resumo(derive()),j=JSON.stringify(o),T={'.sv':'timestamp'};if(j==mzJ)return;mzJ=j;
- fetch(mzU(z,'PATCH'),{method:'POST',body:JSON.stringify({t:T,[S.id]:{...o,ts:T}})}).then(r=>{if(!r.ok)throw 0}).catch(()=>{mzJ='';ok('Mesa: não foi possível enviar a ficha')})},700)}
-const ZON=15e4,ZTTL=18e6;
-let gcT=0;
-/** Limpeza: fichas desta mesa sem sinal há 5 h e, a cada 30 min, mesas inteiras paradas há 5 h, de qualquer grupo.
- * O plano gratuito do Firebase não roda tarefas agendadas, então quem abre a ficha limpa. A margem de 15 min cobre relógio adiantado: a regra compara com o horário do servidor. */
-function mzGC(){if(!FB)return;const cut=Date.now()-ZTTL-9e5,z=mz(),del=p=>fetch(mzU(p,'DELETE'),{method:'POST'}).catch(()=>{});
- if(z)for(const [i,v] of Object.entries(MZS))if(i!=S.id&&v&&+v.ts<cut)del(z+'/'+i);
- if(Date.now()-gcT<18e5)return;gcT=Date.now();
- fetch(FB.replace(/\/+$/,'')+'/mesas.json?orderBy=%22t%22&endAt='+cut).then(r=>r.ok?r.json():null).then(o=>Object.keys(o||{}).forEach(del)).catch(()=>{})}
-/** A cada minuto: sinal de vida (reenvia o resumo), atualiza quem ficou offline e limpa. */
-function mzTick(){if(mz()){mzJ='';mzPub();mzShow()}mzGC()}
-setInterval(mzTick,6e4);
-/** Aplica no cache o valor v no caminho p ("/id/g/0"), como pede o streaming do Firebase. null apaga.
- * Chaves __proto__, constructor e prototype são ignoradas: vêm de outros jogadores e poderiam alterar Object.prototype. */
-function setp(o,p,v){const k=p.split('/').filter(Boolean);if(k.some(x=>x=='__proto__'||x=='constructor'||x=='prototype'))return o;if(!k.length)return v&&typeof v=='object'?v:{};
- let t=o;for(const x of k.slice(0,-1))t=t[x]&&typeof t[x]=='object'?t[x]:(t[x]={});v==null?delete t[k.at(-1)]:t[k.at(-1)]=v;return o}
-/** Abre, troca ou fecha a escuta da mesa da ficha aberta. Chamado a cada render(). Sem conexão ou sem permissão, tenta de novo em 10 s. */
-function mzSub(){const z=mz();if(es&&es.z==z&&!es.er)return;if(es?.z!=z){MZS={};mzJ=''}es?.close();es=null;if(!z)return;
- const s=es=new EventSource(mzU(z));s.z=z;
- const ev=(n,f)=>s.addEventListener(n,e=>{const {path,data}=JSON.parse(e.data);f(path,data);s.ld=1;mzShow()});
- ev('put',(p,d)=>MZS=setp(MZS,p,d));ev('patch',(p,d)=>Object.entries(d||{}).forEach(([k,v])=>MZS=setp(MZS,p+'/'+k,v)));
- const re=()=>{if(es!==s||s.er)return;s.er=1;s.close();mzShow();setTimeout(()=>es===s&&mzSub(),1e4)};
- s.addEventListener('cancel',re);s.onerror=()=>s.readyState==2&&re()}
-/** Atualiza a aba Mesa sem render(), que fecharia o menu do celular e os popovers. */
-const mzShow=()=>{if(S&&tab=='z')$('#m').innerHTML=mesa()};
-async function mzOut(){const z=mz();if(!await ask(`Sair da mesa ${z}? A sua ficha deixa de aparecer para os outros.`,null,'Sair'))return;
- clearTimeout(mzT);fetch(mzU(z+'/'+S.id,'DELETE'),{method:'POST'}).catch(()=>{});delete MZ[S.id];mzSave();$('#op').close();render();ok('Você saiu da mesa '+z)}
-/** Aba Mesa: um bloco por jogador, sem a própria ficha. Tudo vem de outros navegadores, então tudo passa por esc(). */
-function mesa(){const z=mz(),now=Date.now(),off=v=>!(now-v.ts<ZON),hr=t=>Number.isFinite(+t)&&+t?' · offline desde '+new Date(+t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):' · offline';
- const V=o=>Object.values(o&&typeof o=='object'?o:{}).filter(x=>x&&typeof x=='object');
- const L=Object.entries(MZS).filter(([i,v])=>i!=S.id&&v&&typeof v=='object'&&!(now-v.ts>ZTTL)).map(([,v])=>v).sort((a,b)=>String(a.no).localeCompare(String(b.no)));
- const blk=v=>`<section class="cd${off(v)?' zo':''}"><h2>${esc(v.no)||'Sem nome'}<small>${esc(v.cl)} nível ${esc(v.lv)}${v.jo?' · '+esc(v.jo):''}${off(v)?hr(v.ts):''}</small></h2>
-<div class=zs><span>PV <b>${esc(v.pv)}</b></span><span>CA <b>${esc(v.ca)}</b></span><span>Desgaste <b>${esc(v.dg)}</b></span><span>Carga <b>${esc(v.we)}</b></span></div>
-<p class=note><b>${esc(v.pt)} c</b> carregados · ${esc(v.nx)}</p>
-${V(v.g).map(g=>`<h3>${esc(g.n)}<small>${esc(g.l)}</small></h3>${V(g.it).map(x=>`<div class=zi><span>${esc(x.n)}</span><span>${esc(x.q)}</span></div>`).join('')||'<p class=em>Vazio.</p>'}`).join('')}</section>`;
- return `<div class=nb><span class=mut style="align-self:center;margin-right:6px">Mesa <b>${esc(z)}</b>${es?.er?' · sem conexão, tentando de novo':es?.ld?'':' · conectando…'}</span><button class=sm data-a=zc>Copiar código</button><button class=sm data-a=zx>Sair da mesa</button></div>
-<div class=mz>${L.map(blk).join('')||`<p class=em>Nenhum outro jogador nesta mesa ainda. Passe o código ${esc(z)} para o grupo.</p>`}</div>`}
+  lc:[...places(),['fora','Fora, sem local']],g:g.map(([i,n,l])=>({i,n,l,it:it(i)}))}}
+/** Envia a ficha 700 ms depois da última alteração, só se mudou. Chamado pelo out(), que roda a cada mudança, e a cada minuto como sinal de vida. */
+function pub(){clearTimeout(pubT);pubT=setTimeout(()=>{if(!FB||!S)return;const o=resumo(derive()),j=JSON.stringify(o);if(j==pubJ)return;pubJ=j;
+ Fb.send('fichas/'+S.id,'PUT',{...o,ts:{'.sv':'timestamp'}}).then(()=>pubE=0,()=>{pubJ='';if(!pubE++)ok('Sem conexão com o mestre: a ficha vai quando a conexão voltar')})},700)}
+setInterval(()=>{pubJ='';pub()},6e4);
+/** Abre, troca ou fecha a escuta dos comandos da ficha aberta. Chamado a cada render(). */
+function cmdSub(){const id=FB&&S?S.id:'';if((cmdS?.id||'')==id)return;cmdS?.close();cmdS=null;if(id){cmdS=Fb.listen('cmd/'+id,cmdRun);cmdS.id=id}}
+/** Aplica os comandos pendentes em ordem de chave (ordem de envio), apaga do servidor e redesenha. */
+// shortcut: a mesma ficha aberta em duas abas pode aplicar um item novo duas vezes, trocar por gravação condicional (ETag) se isso aparecer na mesa
+function cmdRun(o){if(!S||S.id!=cmdS?.id)return;const K=Object.keys(o).filter(k=>o[k]&&typeof o[k]=='object').sort();if(!K.length)return;
+ K.forEach(k=>{try{cmdDo(o[k])}catch(e){}delete o[k]});
+ Fb.send('cmd/'+S.id,'PATCH',Object.fromEntries(K.map(k=>[k,null]))).catch(()=>{});mark(1);render();ok('Ficha alterada pelo mestre · ↶ desfaz')}
+/** Um comando do mestre: pv, dg (desgaste), it (cria ou edita item) ou del. Vem da rede: tudo passa por num(), fi() e pelos destinos válidos. */
+function cmdDo(c){
+ if(c.o=='pv')S.pv=num(c.v);
+ else if(c.o=='dg')S.dg=[0,1,2].map(k=>Math.max(0,num(c.v?.[k])));
+ else if(c.o=='del'){const x=byId(cleanId(c.i));if(x)del(x)}
+ else if(c.o=='it'&&c.x&&typeof c.x=='object'){const y=c.x,x=byId(cleanId(y.i)),w=y.w===''||y.w==null?null:y.w;
+  if(x){const z=fi({...x,n:y.n??x.n,q:y.q??x.q,w:w??x.w,d:y.d??x.d});['n','q','w','d'].forEach(k=>x[k]=z[k]);if(y.c&&y.c!=x.c&&dest(x).some(([k])=>k==y.c))move(x,y.c,x.q)}
+  // item novo: nome do comércio traz peso, tipo e descrição, como em Adicionar
+  else{const n=String(y.n??'').trim()||'Item',k=catN(n);
+   place(fi({...(k?{t:k.t,d:k.d,...k.x}:{}),n:k?.n||n,i:y.i,q:y.q??1,w:w??k?.w??0,c:[...places(),['fora']].some(([p])=>p==y.c)?y.c:'corpo',...(y.d?{d:y.d}:{})}))}}}
+
+// ===== Rolar atributos na criação: 3d6 para cada um, uma vez só =====
+const RA='av-ra',raGet=()=>{try{return JSON.parse(localStorage.getItem(RA))}catch(e){return null}};
+/** Com atributos já rolados e ficha ainda não criada: preenche e trava. Fechar o diálogo não libera outra rolagem. */
+function raSync(){const r=raGet(),f=$('#nf');$('#nra').hidden=!!r;f.jo.readOnly=!!r;$$('#nat input').forEach(i=>i.readOnly=!!r);
+ if(r){f.jo.value=r.jo;AT.forEach(([k])=>f['a_'+k].value=r.at[k])}
+ $('#nrn').textContent=r?`Rolados por ${r.jo} em ${new Date(r.ts).toLocaleString('pt-BR')}. Os valores não podem ser mudados.`:'Pede o nome do jogador e só pode ser feita uma vez.'}
+async function raRoll(){const f=$('#nf'),jo=f.jo.value.trim();if(raGet())return raSync();
+ if(!jo){f.jo.focus();$('#nrn').textContent='Preencha Jogador(a) antes de rolar.';return}
+ const R=AT.map(()=>[Dz.d(6),Dz.d(6),Dz.d(6)]),at=Object.fromEntries(AT.map(([k],i)=>[k,R[i][0]+R[i][1]+R[i][2]]));
+ // grava e envia antes de animar: fechar a página no meio não apaga a rolagem
+ try{localStorage.setItem(RA,JSON.stringify({jo,at,ts:Date.now()}))}catch(e){}
+ Dz.post({q:jo,p:f.no.value.trim(),e:'Atributos (3d6 cada)',v:AT.map(([k,a])=>a+' '+at[k]).join(' · '),r:AT.map(([,a],i)=>a+' ['+R[i].join(', ')+']').join(' · '),d:R.flat().map(n=>({s:6,n}))});
+ $('#nra').hidden=true;f.jo.readOnly=true;$$('#nat input').forEach(i=>{i.readOnly=true;i.value=''});const t=$('#nrt');t.hidden=false;
+ for(const [i,[k,a]] of AT.entries()){$('#nrn').textContent='Rolando '+a+'…';const w=Dz.anim(t,R[i].map(n=>({s:6,n})));if(!i)$('#nat').scrollIntoView({block:'nearest',behavior:'smooth'});await w;f['a_'+k].value=at[k]}
+ t.hidden=true;raSync()}
+Object.assign(Dz.cfg,{who:()=>({q:S?.jo.trim()||'Jogador sem nome',p:S?.no.trim()||''}),cls:{btn:'',card:'cd',pri:'pri'},fail:()=>ok('Rolagem não enviada: sem conexão com o servidor')});
 
 // ===== Eventos =====
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,R=()=>{mark(1);render()};
@@ -1040,18 +1210,16 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a=='dl'){dl();opt();return}
  if(a=='ld'){$('#fi').click();return}
  if(a=='hm'){if(dirty&&auto)save();if(dirty&&!await ask('Há alterações não salvas. Sair mesmo assim?',null,'Sair'))return;$('#op').close();S=null;render();return}
- if(a=='xs'){if(await ask(`Excluir "${S.no||'Sem nome'}" deste navegador? Exporte antes se quiser guardar uma cópia.`,null,'Excluir')){const F=lsRead();delete F[S.id];try{localStorage.setItem(LS,JSON.stringify(F))}catch(x){}$('#op').close();S=null;dirty=false;render();ok('Ficha excluída')}return}
- if(a=='nw'){$('#nf').reset();kitPrev();$('#nw').showModal();return}
+ if(a=='xs'){if(await ask(`Excluir "${S.no||'Sem nome'}" deste navegador? Exporte antes se quiser guardar uma cópia.`,null,'Excluir')){const F=lsRead();delete F[S.id];try{localStorage.setItem(LS,JSON.stringify(F))}catch(x){}
+  if(FB)Fb.send('','PATCH',{['fichas/'+S.id]:null,['cmd/'+S.id]:null}).catch(()=>{});$('#op').close();S=null;dirty=false;render();ok('Ficha excluída')}return}
+ if(a=='nw'){$('#nf').reset();kitPrev();raSync();$('#nw').showModal();return}
+ if(a=='ra'){raRoll();return}
  if(a=='oh'){const s=fix(lsRead()[v]);if(s){openS(s,'p');$('#m').scrollTo(0,0)}return}
  if(!S)return;
  if(a=='sc'){S.bk=Date.now();copy(await zip(S),'Código da ficha copiado');save();opt();return}
  if(a=='mx'){S.mx.on=!S.mx.on;mxt();mark(1);render();ok('Aba Magia '+(S.mx.on?'ligada':'desligada'));return}
  if(a=='sd'){await gone(t.closest('[data-n]'));const y=S.sx.splice(+v,1)[0];R();ok('Excluído: '+y.n+' · ↶ desfaz');return}
  if(a=='un'){undo();return}
- if(a=='zj'){if(mz())return mzOut();const c=String(await ask('Código da mesa. Para criar uma mesa nova, mantenha o código sugerido e passe para o grupo.',mzNew(),'Entrar')??'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
-  if(!c)return;if(c.length<6)return ok('O código precisa de pelo menos 6 letras ou números');MZ[S.id]=c;mzSave();$('#op').close();tab='z';render();return}
- if(a=='zc'){copy(mz(),'Código da mesa copiado');return}
- if(a=='zx'){mzOut();return}
  if(a=='ia'){const m=$('#im');if(m.matches(':popover-open')&&m.dataset.v==v){m.hidePopover();return}ib?.setAttribute('aria-expanded',false);imv(v);m.showPopover({source:t});ib=t;if(!e.detail)m.querySelector('button').focus();return}
  if(a=='mv'){imv($('#im').dataset.v,1);$('#im button:not([disabled])')?.focus();return}
  if(a=='mt'){const x=byId($('#im').dataset.v);if(x&&await relocate(x,v)){mark(1);render()}return}
@@ -1092,7 +1260,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.method=='dial
  // níveis sem espaço livre já vêm desabilitados no select
  if(f.id=='fef'){const [g,l,...n]=String(new FormData(f).get('s')).split('|'),L=+l,D=derive();if(!L||D.edu+L>D.edf)return;S.fe.push({n:n.join('|'),l:L,g});mark(1);render();return}
  if(f.matches('.sxf')){const g=f.dataset.g,n=f.n.value.trim(),l=+f.l.value;if(!n)return;if(lst(g).flat().includes(n))return ok('Já existe um feitiço com esse nome');S.sx.push({n,l,g});mark(1);render();ok(`Criado: ${n} (${l}º nível)`);return}
- if(f.id=='nf'){$('#nw').close();openS(newSheet(new FormData(f)),'p');save();$('#m').scrollTo(0,0);return}
+ if(f.id=='nf'){$('#nw').close();try{localStorage.removeItem(RA)}catch(x){}openS(newSheet(new FormData(f)),'p');save();$('#m').scrollTo(0,0);return}
  if(f.id=='ief'){const x=byId(eid);if(!x)return;const fd=new FormData(f),y=fi({...Object.fromEntries(fd),i:x.i,c:x.c,t:x.t,cap:fd.get('ct')?fd.get('cap')||0:null,z:!!fd.get('z')});
   if(!isC(y)&&kids(x.i).length){$('#iew').textContent='Esvazie o contêiner antes de desmarcar.';return}Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,y);$('#ie').close();
   const to=fd.get('c');if(to&&to!=x.c)await relocate(x,to);mark(1);render()}});
@@ -1137,14 +1305,13 @@ const flush=()=>{if(dirty&&auto){clearTimeout(sid);save()}};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 addEventListener('beforeunload',e=>{if(dirty&&!auto)e.preventDefault()});
 addEventListener('popstate',route);
-mzGC();
 addEventListener('keydown',e=>{if(S&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()=='z'&&!e.target.matches('input:not([type=checkbox]),textarea')&&!$('dialog[open]')){e.preventDefault();undo()}
  if(e.key=='Escape'&&!$('#mn').hidden&&!$('dialog[open]'))mn(0)});
 // outra aba salvou esta ficha: recarrega se aqui não há mudança pendente, senão pergunta
 addEventListener('storage',async e=>{if(e.key!=LS||!S||$('#ak').open)return;const s=fix(lsRead()[S.id]);if(!s||s.ts<=S.ts)return;
  if(!dirty||await ask('Esta ficha foi alterada em outra aba. Carregar a versão de lá e descartar as mudanças daqui?',null,'Carregar')){openS(s);ok('Atualizada pela outra aba')}});
 // impressão sai com todas as abas
-addEventListener('beforeprint',()=>{if(!S)return;const D=derive();$('#m').innerHTML=tabs().filter(([k])=>k!='z').map(([k])=>`<div class=pg>${VIEWS[k](D)}</div>`).join('');out(D,1)});
+addEventListener('beforeprint',()=>{if(!S)return;const D=derive();$('#m').innerHTML=tabs().filter(([k])=>k!='r').map(([k])=>`<div class=pg>${VIEWS[k](D)}</div>`).join('');out(D,1)});
 addEventListener('afterprint',()=>S&&render());
 // closedby=any fecha pelo fundo. Caminho para navegadores sem closedby (Safari): o filho único cobre o diálogo, então alvo no diálogo é o fundo.
 // Sem coordenadas, que o zoom de 130% distorce no Safari. Exigir que o toque comece no fundo evita fechar ao arrastar uma seleção de texto para fora.
@@ -1211,6 +1378,16 @@ if(location.hash=='#test')(async()=>{const a=(c,m)=>console[c?'log':'error']((c?
  {const au=auto;auto=false;S=fix({cl:'ladino',no:'A'});H=[];prev=JSON.stringify(S);ht=0;S.no='B';mark(1);S.no='C';mark(1);undo();const b=S.no;undo();a(b=='B'&&S.no=='A','desfazer volta um passo por vez');auto=au;dirty=false}
  a(nv('−1')<nv('+2')&&nv('1.234')>nv('999')&&nv('3/5')==3,'direção da rolagem dos números');
  a(fix({cl:'ladino'}).nt[0].t=='Links da Campanha'&&fix({cl:'ladino',nt:[{t:'Anotações',b:''}]}).nt[0].b==LNK&&fix({cl:'ladino',nt:[{t:'Anotações',b:'x'}]}).nt[0].b=='x','anotação padrão com os links, sem tocar em anotação escrita');
+ {const c=Dz.calc,k=c('4d6k3');let er=0;for(const s of ['2d6+','ataque','101d6','d20/0'])try{c(s)}catch(e){er++}
+  a(c('2+3*4').v=='14'&&c('(2+3)*4').v=='20'&&c('7/2').v=='3'&&c('-3+1').v=='-2','dados: precedência e divisão para baixo');
+  a(k.d.length==4&&k.d.filter(x=>x.x).length==1&&c('4d6dh2').d.filter(x=>x.x).length==2,'dados: manter e descartar');
+  a(c('3d1++2').v=='9'&&c('10d1>>1').v=='10'&&c('10d1<<0').v=='0'&&c('d20>=1').v=='Sucesso'&&c('d20>20').v=='Falha','dados: soma por dado, contagem e comparação');
+  a(c('6#d4').v.split(', ').length==6&&c('ataque [1+1] e [2*3]').v=='ataque [2] e [6]'&&+c('d20+2 ataque').v>=3,'dados: repetição, colchetes e rótulo');
+  a(er==4&&c('4dF').d.every(x=>x.n>=-1&&x.n<=1)&&c('d%').d[0].s==100,'dados: fórmulas inválidas dão erro, Fate e d%')}
+ {S=fix({cl:'ladino',pv:3,it:[{i:'s',n:'Saco',cap:200},{i:'t',n:'Tocha Simples',w:10,q:2,c:'s'}]});
+  cmdDo({o:'pv',v:'1'});cmdDo({o:'dg',v:[2,'x',-1]});cmdDo({o:'it',x:{i:'t',n:'Tocha',q:3,w:'',c:'corpo',d:'velha'}});cmdDo({o:'it',x:{i:'n1',n:'ciclo de ouro',q:5,w:'',c:'s'}});cmdDo({o:'del',i:'s'});
+  a(S.pv==1&&S.dg.join()=='2,0,0'&&byId('t').q==3&&byId('t').w==10&&byId('t').c=='corpo'&&byId('n1').m=='co'&&byId('n1').c=='corpo'&&!byId('s'),'comandos do mestre: PV, desgaste, editar, criar pelo comércio e excluir contêiner');
+  cmdDo({o:'it',x:{i:'z"><b>',n:'X',q:1,c:'nada'}});a(byId('zb')?.c=='corpo','comando do mestre com id e local inválidos')}
  // assíncronos: código da ficha e importação com conflito de ts. O diálogo é respondido pelo teste e o armazenamento volta ao que era
  const s0=fix({cl:'ladino',no:'Zé',it:[{n:'Espada'}]});a((await unzip(await zip(s0))).it[0].b=='Espada','código da ficha ida e volta');
  {const k0=localStorage.getItem(LS),ak=ask;try{localStorage.setItem(LS,JSON.stringify({[s0.id]:{...s0,ts:2}}));ask=async()=>1;await imp(fix({...s0,ts:1,no:'Velha'}));
