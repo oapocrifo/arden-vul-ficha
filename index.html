@@ -1557,8 +1557,11 @@ ${k=='p'?'<button class=sm data-a=mpc>Carregar arquivo</button>':''}${X.length?`
   for(const [i,j] of E){const o=le(i,j),l=loc.get(i);if(!o)continue;c.srv.set(i,[o.version,o.versionNonce]);
    if(l&&(l.version>o.version||l.version==o.version&&l.versionNonce<=o.versionNonce)){if(l.version!=o.version||l.versionNonce!=o.versionNonce)meu=1;continue}
    if(!o.isDeleted)R.push(o);else if(l)R.push({...l,isDeleted:true,version:o.version,versionNonce:o.versionNonce})}
-  if(R.length){const S=c.api.getSceneElementsIncludingDeleted(),V=EX.restoreElements(R.filter(x=>!x.isDeleted).sort(porOrdem),null),N=EX.reconcileElements(S,[...V,...R.filter(x=>x.isDeleted)],c.api.getAppState());
-   c.api.updateScene({elements:N,captureUpdate:EX.CaptureUpdateAction.NEVER});if(R.some(x=>x.fileId))imagens(c)}
+  if(R.length){const S=c.api.getSceneElementsIncludingDeleted(),V=EX.restoreElements(R.filter(x=>!x.isDeleted).sort(porOrdem),null),Q=[...S,...V].map(e=>[e,e.version,e.versionNonce]),N=EX.reconcileElements(S,[...V,...R.filter(x=>x.isDeleted)],c.api.getAppState());
+   c.api.updateScene({elements:N,captureUpdate:EX.CaptureUpdateAction.NEVER});
+   // dois elementos com o mesmo index: o Excalidraw troca um deles e aumenta a versão. Devolvida, ela passaria por cima do que o autor ainda está digitando ou desenhando
+   for(const [e,v,n] of Q)if(e.version!=v){e.version=v;e.versionNonce=n}
+   if(R.some(x=>x.fileId))imagens(c)}
   if(meu){c.mu=1;marca(c)}}
  /** Busca as imagens que os elementos usam e ainda não estão aqui. */
  async function imagens(c){if(!c.api)return setTimeout(()=>c==cur&&imagens(c),100);const f=c.api.getFiles();for(const e of c.api.getSceneElements())if(e.fileId&&!f[e.fileId]&&!c.fs.has(e.fileId)){c.fs.add(e.fileId);const a=arq(await Fb.get('mapaf/'+c.i+'/'+e.fileId).catch(()=>null));a&&c==cur?c.api.addFiles([a]):c.fs.delete(e.fileId)}}
@@ -1756,11 +1759,11 @@ document.addEventListener('keydown',e=>{if(ar?.on&&e.key=='Escape'){arFim();retu
 // ===== Mestre: a ficha aberta vai para fichas/ID (sem anotações). As alterações do mestre chegam como comandos em cmd/ID =====
 // Aberta, a ficha reenvia a cada minuto: sem sinal há 2,5 min, o mestre a vê offline. Sem sinal há 1 dia, sai do servidor (Fb.gc).
 let pubT,pubJ='',pubE=0,cmdS=null;
-/** O que o mestre vê: o resumo do topo, os locais possíveis e os itens de cada local, com peso efetivo. */
+/** O que o mestre vê: o resumo do topo, atributos [valor, modificador], salvaguardas já com o Desgaste, os locais possíveis e os itens de cada local, com peso efetivo. */
 function resumo(D){const c=C(),k=D.wk,it=p=>kids(p).map(x=>({i:x.i,n:x.n,q:x.q,w:x.w,d:x.d,e:D['iw_'+x.i],...(isC(x)?{k:1}:{})}));
  const g=[['corpo','Corpo',D.pt+' / '+fmt(c.pc[3])+' c'],...[...tree('corpo'),...tree('fora')].map(({x,path})=>[x.i,[...path.slice(1),x.n].join(' › ')+(root(x)=='fora'?' (fora)':''),fmt(load(x.i))+(x.cap?' / '+fmt(x.cap):'')+' c']),
   ...(kids('fora').length?[['fora','Fora, sem local','']]:[])];
- return {no:S.no,jo:S.jo,cl:c.n,lv:D.lv,pv:num(S.pv),pvm:D.pvm,ca:D.ca,dg:S.dg.map(num),dgt:D.dgt,dge:D.dge,we:D.we,pt:D.pt,
+ return {no:S.no,jo:S.jo,cl:c.n,lv:D.lv,pv:num(S.pv),pvm:D.pvm,ca:D.ca,dg:S.dg.map(num),dgt:D.dgt,dge:D.dge,we:D.we,pt:D.pt,at:AT.map(([k])=>[num(S.at[k]),D['m_'+k]]),sv:SV.map((_,k)=>D['sv'+k]),
   nx:k<0?'acima do máximo de '+fmt(c.pc[3])+' c':k<3?'ABCD'[k+1]+' acima de '+fmt(c.pc[k])+' c':'imóvel acima de '+fmt(c.pc[3])+' c',
   lc:[...places(),['fora','Fora, sem local']],g:g.map(([i,n,l])=>({i,n,l,it:it(i)}))}}
 /** Envia a ficha 700 ms depois da última alteração, só se mudou. Chamado pelo out(), que roda a cada mudança, e a cada minuto como sinal de vida. */
@@ -1971,6 +1974,7 @@ if(location.hash=='#test')(async()=>{const a=(c,m)=>console[c?'log':'error']((c?
  S=fix({cl:'devoto',at:{fo:16},dg:[2,1,0],it:[{i:'e',n:'Espada',w:25},{i:'f',n:'Funda',w:2}]});D=derive();
  a(D.wa_e=='corpo a corpo +0 · sem proficiência'&&D.wa_f=='distância +0 (3m–50m) · pedras: 0','armas: sem proficiência perde os bônus positivos ('+D.wa_e+' | '+D.wa_f+')');
  a(D.sv0==CL.devoto.sv[0][0]+1&&D.svd!='','desgaste 3 soma 1 às salvaguardas');
+ {const o=resumo(D);a(o.at.length==6&&o.at[0]+''=='16,'+D.m_fo&&o.sv.length==5&&o.sv[0]==D.sv0,'atributos e salvaguardas vão para o mestre')}
  S=fix({cl:'devoto',it:[{i:'e',n:'Espada do avô',b:'Espada',w:25},{i:'f',n:'Funda +1',b:'Funda',w:2},{i:'s',n:'Bolsa',cap:25},{i:'p',n:'Pedra',w:2,q:7,c:'s'},{i:'k',n:'Pedra',w:2,q:9,c:'fora'},{i:'c',n:'Colete élfico',b:'Gambeson',w:60,ca:12}]});D=derive();
  a(D.wa_e.endsWith('sem proficiência')&&D.wa_f.endsWith('pedras: 7')&&D.npf=='Sem proficiência: Espada do avô, Colete élfico','tipo-base: renomeadas continuam armas e armaduras, munição carregada contada ('+D.npf+')');
  a(fix({cl:'ladino',it:[{n:'Espada'}]}).it[0].b=='Espada'&&fix({cl:'ladino',it:[{n:'Espada',b:''}]}).it[0].b===''&&fix({cl:'ladino',it:[{n:'Corda'}]}).it[0].b===undefined,'tipo-base: nome do comércio vira padrão, vazio escolhido fica');
