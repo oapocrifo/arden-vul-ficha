@@ -375,15 +375,20 @@ code{font-family:ui-monospace,monospace;font-size:.9em;background:var(--fl);bord
 main:has(.mpe){padding:10px 14px 12px;overflow:hidden}
 .mpe{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;height:100%}
 .mpt{display:flex;align-items:center;gap:6px 14px;min-width:0}.mpt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpt span{margin-left:auto;font-size:13px;text-align:right}
-#mph{min-height:0;border:1px solid var(--ln);border-radius:10px;overflow:clip}#mph>.em{padding:20px}
+#mph{position:relative;min-height:0;border:1px solid var(--ln);border-radius:10px;overflow:clip}#mph>.em{padding:20px}
 #mph:has(.excalidraw){zoom:calc(1/var(--z))}
 .excalidraw,.excalidraw.theme--dark{--color-primary:var(--ac)!important;--color-primary-darker:var(--ac)!important;--color-primary-darkest:var(--ac)!important;--color-surface-primary-container:var(--c1)!important;--color-on-primary-container:var(--cn)!important;--island-bg-color:var(--cd)!important;--color-surface-low:color-mix(in oklab,var(--cd),var(--tx) 7%)!important;--color-surface-lowest:var(--in)!important;--color-slider-track:var(--ck)!important;--color-selection:var(--ac)!important;--ui-font:system-ui,sans-serif!important}
 .excalidraw fieldset{margin:0;padding:0;border:0}/* os estilos de campo da ficha cobririam os botões de escolha do editor */
 .excalidraw :is(.Switch,.RadioGroup) input{background:none;border:0;padding:0;min-height:0}@media(max-width:820px){.excalidraw .sidebar-trigger__label{display:none!important}}
-.excalidraw legend{padding:0}.excalidraw :is(legend,h3){font:400 12px system-ui,sans-serif}
+.excalidraw .dropdown-menu-item--selected{background:var(--c1)!important}.excalidraw legend{padding:0}.excalidraw :is(legend,h3){font:400 12px system-ui,sans-serif}
 .bkh:has(+#mpl){margin-bottom:12px}.mpu{list-style:none;padding:0}.mpu li{display:flex;align-items:center;border-top:1px solid var(--ln)}.mpu:empty{display:none}
 .mpb{flex:1;min-width:0;padding:8px 4px;border:0;text-align:left;color:var(--tx);overflow-wrap:anywhere}.mpb small{display:block;font-size:13px;color:var(--mt)}
 #mpl h2 button{margin-left:auto;font:600 14px system-ui,sans-serif}#mpl>section>.mut{margin-bottom:8px}
+/* ponteiros dos outros jogadores: camada entre o desenho e os botões do editor (4). A camada acompanha a vista, e cada ponteiro desfaz a escala */
+.mpc{position:absolute;top:0;left:0;z-index:3;transform-origin:0 0;pointer-events:none}
+.mpp{position:absolute;top:0;left:0;transform-origin:0 0;scale:var(--iz,1);display:flex;align-items:start;--c:oklch(.5 .13 var(--h))}
+.mpp svg{width:14px;height:19px;flex:none;overflow:visible;fill:var(--c);stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
+.mpp b{margin:14px 0 0 1px;padding:1px 7px;border-radius:7px;background:var(--c);color:#fff;font:500 12px/1.5 system-ui,sans-serif;white-space:nowrap}
 /* início */
 .home{max-width:680px;margin:5dvh auto 0}
 .home h1{margin:2px 0 6px}
@@ -585,19 +590,21 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 const FB='https://func-ficha-arden-vul-default-rtdb.firebaseio.com';
 const Fb=(()=>{
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
- const u=(p,m)=>FB.replace(/\/+$/,'')+'/'+p+'.json'+(m?'?x-http-method-override='+m:'');
+ const u=(p,m)=>FB.replace(/\/+$/,'')+'/'+p+'.json'+(m?'?print=silent&x-http-method-override='+m:''); // silent: o servidor não devolve o que acabou de receber
  // POST com o método no parâmetro: requisição simples, sem preflight de CORS
  const send=(p,m,b)=>fetch(u(p,m),{method:'POST',body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Error(r.status)});
+ /** Último envio de uma página que está fechando. @returns {boolean} se o navegador aceitou (até 64 KB) */
+ const adeus=(p,m,b)=>navigator.sendBeacon(u(p,m),JSON.stringify(b));
  const get=p=>fetch(u(p)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
  /** Chave em ordem de tempo (horário em base 36 e sufixo aleatório): ordenar as chaves ordena por criação. */
  const key=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  /** Aplica v no caminho p do cache, como pede o streaming. null apaga. __proto__ e afins vêm da rede e são ignorados. */
  function setp(o,p,v){const k=p.split('/').filter(Boolean);if(k.some(x=>x=='__proto__'||x=='constructor'||x=='prototype'))return o;if(!k.length)return v&&typeof v=='object'?v:{};
   let t=o;for(const x of k.slice(0,-1))t=t[x]&&typeof t[x]=='object'?t[x]:(t[x]={});v==null?delete t[k.at(-1)]:t[k.at(-1)]=v;return o}
- /** Escuta o caminho p e chama f(cache, caminho, dado) a cada mudança. Sem conexão ou permissão, tenta de novo em 10 s. leve: não guarda o cache. */
+ /** Escuta o caminho p e chama f(cache, caminho, dado, 'put' ou 'patch') a cada mudança. Sem conexão ou permissão, tenta de novo em 10 s. leve: não guarda o cache. */
  function listen(p,f,leve){let es;const st={o:{},on:0,er:0,close(){st.x=1;es?.close()}};
   const go=()=>{if(st.x)return;es=new EventSource(u(p));
-   const ev=(n,g)=>es.addEventListener(n,e=>{const {path,data}=JSON.parse(e.data);g(path,data);st.on=1;st.er=0;f(st.o,path,data)});
+   const ev=(n,g)=>es.addEventListener(n,e=>{const {path,data}=JSON.parse(e.data);g(path,data);st.on=1;st.er=0;f(st.o,path,data,n)});
    ev('put',(q,d)=>{if(!leve)st.o=setp(st.o,q,d)});ev('patch',(q,d)=>{if(!leve)Object.entries(d||{}).forEach(([k,v])=>st.o=setp(st.o,q+'/'+k,v))});
    const re=()=>{if(st.er||st.x)return;st.er=1;es.close();f(st.o);setTimeout(go,1e4)};
    es.addEventListener('cancel',re);es.addEventListener('auth_revoked',re);es.onerror=()=>es.readyState==2&&re()};
@@ -610,7 +617,7 @@ const Fb=(()=>{
  function gc(){old('rolagens','t',MES).then(k=>k.length&&send('','PATCH',nul(k.map(k=>'rolagens/'+k)))).catch(()=>{});
   old('fichas','ts',DIA).then(k=>k.length&&send('','PATCH',nul(k.flatMap(k=>['fichas/'+k,'cmd/'+k])))).catch(()=>{})}
  if(FB){gc();setInterval(gc,36e5)}
- return {esc,send,get,key,listen,MES}})();
+ return {esc,send,adeus,get,key,listen,MES}})();
 
 // ===== Dados: fórmulas no formato do Rollem (rollem.rocks/docs/syntax), animação e histórico compartilhado =====
 const Dz=(()=>{const {esc}=Fb,$i=id=>document.getElementById(id),RM=matchMedia('(prefers-reduced-motion: reduce)');
@@ -878,8 +885,9 @@ const CAT=new Map(CATR.map(([n,t,p,w,d,x])=>[n,{n,t,p,w,d,x:x||{}}]));
 /** Itens do comércio que servem de tipo-base (campo b): armas, munições, armaduras e escudos. Renomear o item mantém o tipo. */
 const BASE=[...CAT.values()].filter(c=>c.t=='a'||c.t=='m'||c.x.ca||c.x.sh).map(c=>c.n);
 const LNK=`[Notion](https://ardenvul.notion.site/Os-Sal-es-de-Arden-Vul-P-gina-dos-Jogadores-3403e1615acd80bd88a5c5bcea2416ed)
-[Mapa dos jogadores](https://www.tldraw.com/f/hW_h-NQS2Dws7bPxgWhHl?d=v-4257.-2144.12352.6362.38P0p92nznnj80234lGKy)
 [Ouvir música em conjunto](https://sync-tube.de/room/bk035Cn9)`;
+/** A mesma nota até dezembro de 2026, com o mapa do tldraw. Serve para trocar a nota de quem nunca a editou. */
+const LNK0=LNK.replace('\n','\n[Mapa dos jogadores](https://www.tldraw.com/f/hW_h-NQS2Dws7bPxgWhHl?d=v-4257.-2144.12352.6362.38P0p92nznnj80234lGKy)\n');
 
 // ===== Estado =====
 let S=null,ib=null,tab='p',dirty=false,sid,tid,auto=true,eid=null,H=[],prev='',ht=0,lv0=1,pm0=0,F={},rt=null,ip=null,sy=0;
@@ -1275,7 +1283,7 @@ const nPag=(t='',b='')=>({i:uid(),t,b});
 const nNovo=()=>({v:1,ts:0,bk:0,f:[['PdMs','pdm'],['Locais','loc'],['Planos','pla'],['Outros','out']].map(([n,k])=>({i:uid(),n,k,p:k=='out'?[nPag('Links da Campanha',LNK)]:[]}))});
 /** Valida um caderno vindo de arquivo ou do navegador. Ids repetidos ganham outro. @returns {object|null} */
 function nfix(o){if(!o||typeof o!='object'||!Array.isArray(o.f))return null;const T=v=>String(v??''),J=new Set(),id=v=>{v=cleanId(v);if(!v||J.has(v))v=uid();J.add(v);return v};
- return {v:1,ts:+o.ts||0,bk:+o.bk||0,f:o.f.filter(f=>f&&typeof f=='object').map(f=>({i:id(f.i),n:T(f.n)||'Sem nome',k:Object.hasOwn(NI,T(f.k))?T(f.k):'',p:(Array.isArray(f.p)?f.p:[]).filter(p=>p&&typeof p=='object').map(p=>({i:id(p.i),t:T(p.t),b:T(p.b)}))}))}}
+ return {v:1,ts:+o.ts||0,bk:+o.bk||0,f:o.f.filter(f=>f&&typeof f=='object').map(f=>({i:id(f.i),n:T(f.n)||'Sem nome',k:Object.hasOwn(NI,T(f.k))?T(f.k):'',p:(Array.isArray(f.p)?f.p:[]).filter(p=>p&&typeof p=='object').map(p=>({i:id(p.i),t:T(p.t),b:T(p.b)==LNK0?LNK:T(p.b)}))}))}}
 const nRead=()=>{try{return nfix(JSON.parse(localStorage.getItem(NK)))}catch(e){return null}};
 let N=nRead()||nNovo(),NH=[],nid,nd=false,ned=false,nfl=false; // nfl: a nota ocupa as duas páginas do livro
 /** Grava o caderno. Independe do salvamento automático das fichas. @returns {boolean} */
@@ -1292,7 +1300,7 @@ const PW=new WeakMap;
 /** Palavras de uma página. Só conta de novo quando o texto muda: o total do caderno é refeito a cada tecla. */
 const palp=p=>{const c=PW.get(p);if(c?.[0]===p.b)return c[1];const n=pal(p.b);PW.set(p,[p.b,n]);return n};
 /** Anotações antigas de uma ficha viram páginas numa pasta com o nome do personagem. Ficam de fora as vazias, as que já estão no caderno e a de links padrão. @returns {number} quantas entraram */
-function ntake(s){const L=(s.nt||[]).filter(n=>(n.t+n.b).trim()&&!(n.t=='Links da Campanha'&&n.b==LNK)&&!(n.t=='Anotações'&&!n.b)&&!N.f.some(f=>f.p.some(p=>p.t==n.t&&p.b==n.b)));
+function ntake(s){const L=(s.nt||[]).filter(n=>(n.t+n.b).trim()&&!(n.t=='Links da Campanha'&&(n.b==LNK||n.b==LNK0))&&!(n.t=='Anotações'&&!n.b)&&!N.f.some(f=>f.p.some(p=>p.t==n.t&&p.b==n.b)));
  if(L.length){const n=s.no||'Sem nome';let f=N.f.find(f=>f.n==n);if(!f)N.f.push(f={i:uid(),n,k:'pdj',p:[]});f.p.push(...L.map(n=>nPag(n.t,n.b)))}s.nt=[];return L.length}
 /** Junta outro caderno ao atual: pastas pelo id ou pelo nome, páginas idênticas entram uma vez só, id repetido com texto diferente entra como página nova. */
 function njoin(o){for(const f of o.f){let a=N.f.find(x=>x.i==f.i)||N.f.find(x=>x.n==f.n);if(!a)N.f.push(a={...f,p:[]});
@@ -1397,7 +1405,7 @@ document.addEventListener('pointerup',e=>dgEnd(e));document.addEventListener('po
 addEventListener('storage',e=>{if(e.key!=NK)return;const o=nRead();if(!o)return;const p=ned&&nP();N=o;if(p){const q=nWho(p.i)?.p.find(x=>x.i==p.i);if(q){q.t=p.t;q.b=p.b}}else if(tab=='n'&&$('.nbk')&&!dg&&!document.activeElement?.matches('.ntt'))render()});
 
 // ===== Mapas: pessoais no IndexedDB deste navegador, comunitários no Firebase. O editor é o Excalidraw (mapas.js), carregado ao abrir o primeiro mapa =====
-/** Dados dos mapas {n: nome, t: criado, m: alterado, x: foi para a lixeira} em mapas/ID, elementos do desenho em mapae/ID/ELEMENTO (JSON) e imagens em mapaf/ID/IMAGEM (JSON). No IndexedDB: m (dados), c (desenho) e f (imagens, em ID/IMAGEM). F.mp é o mapa aberto, "c:ID" ou "p:ID". */
+/** Dados dos mapas {n: nome, t: criado, m: alterado, x: foi para a lixeira} em mapas/ID, elementos do desenho em mapae/ID/ELEMENTO (JSON), ponteiros ao vivo em mapae/ID/~ABA e imagens em mapaf/ID/IMAGEM (JSON). No IndexedDB: m (dados), c (desenho) e f (imagens, em ID/IMAGEM). F.mp é o mapa aberto, "c:ID" ou "p:ID". */
 const Mp=(()=>{
  const T={c:'comunitário',p:'pessoal'},L={c:{},p:{}},TIPOS=['rectangle','diamond','ellipse','arrow','line','freedraw','text','image','frame'];
  let cur=null,host=null,seq=0,lc=null,lib=null,erro='',lidos=0;
@@ -1445,7 +1453,7 @@ ${k=='p'?'<button class=sm data-a=mpc>Carregar arquivo</button>':''}${X.length?`
  function vista(){if(!F.mp)return (S?'':'<button class=bkh data-a=hm>Voltar ao início</button>')+lista();
   return `<div class=mpe><div class=mpt><button data-a=mpv>Voltar aos mapas</button><b id=mpn>${esc(dado(F.mp)?.m?.n||'')}</b><span class=mut id=mps role=status></span></div><div id=mph><p class=em>Abrindo o mapa…</p></div></div>`}
  // ----- editor -----
- const SRC='mapas.js?v=0.18.1a';
+ const SRC='mapas.js?v=0.18.1b';
  const est=t=>{const e=$('#mps');if(e&&e.textContent!=t)e.textContent=t};
  const carrega=()=>window.EX?Promise.resolve():lib??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=SRC;s.onload=ok;s.onerror=()=>{lib=null;s.remove();no(Error())};document.head.append(s)});
  const escuro=()=>{const t=document.documentElement.dataset.t;return t?t!='branco':matchMedia('(prefers-color-scheme:dark)').matches};
@@ -1458,35 +1466,91 @@ ${k=='p'?'<button class=sm data-a=mpc>Carregar arquivo</button>':''}${X.length?`
   if(k=='p'){let d,m;try{[d,m]=await Promise.all([conteudo('p',i),idb('m','readonly',s=>s.get(i))])}catch(e){}if(!m)return fora('Mapa não encontrado neste navegador.');if(n!=seq)return;$('#mpn').textContent=m.n;L.p[i]=m;
    // imagem que saiu do desenho é apagada só na abertura seguinte, para o desfazer funcionar
    const u=new Set(d.e.map(e=>e.fileId));for(const a in d.f)if(!u.has(a)){delete d.f[a];idb('f','readwrite',s=>s.delete(i+'/'+a)).catch(()=>{})}monta({v,k,i,fs:new Set(Object.keys(d.f))},d.e,d.f,d.g);est('Salvo neste navegador');return}
-  let c;c={v,k,i,srv:new Map,fs:new Set,eco:new Set,fila:new Map};c.st=Fb.listen('mapae/'+i,(o,p,d)=>{if(n!=seq)return c.st?.close();
+  let c;c={v,k,i,srv:new Map,fs:new Set,sb:new Map,eco:new Set,and:new Set,fila:new Map,tr:[],pts:new Map,gente:new Set,oi:1};c.st=Fb.listen('mapae/'+i,(o,p,d,ev)=>{if(n!=seq)return c.st?.close();
    if(p==null){est('Sem conexão. As mudanças vão quando ela voltar');if(!cur)fora('Sem acesso a este mapa. Verifique a conexão.');return}
-   const E=p=='/'?Object.entries(d||{}):[[p.slice(1),d]];if(cur==c){recebe(c,E);est('Ao vivo');return}
+   const E=p=='/'?Object.entries(d||{}):[[p.slice(1),d]];if(cur==c){
+    // ponteiros que vêm na releitura do mapa inteiro são de antes
+    if(ev=='put'&&p=='/'){c.oi=1;marca(c)}else for(const [i,j] of E)if(i[0]=='~')ponteiro(c,i,j);
+    recebe(c,E.filter(([i])=>i[0]!='~'));est('Ao vivo');return}
    const R=E.map(([i,j])=>le(i,j)).filter(Boolean);R.forEach(x=>c.srv.set(x.id,[x.version,x.versionNonce]));const nm=L.c[i]?.n;if(nm)$('#mpn').textContent=nm;monta(c,R.filter(x=>!x.isDeleted).sort(porOrdem),{});est('Ao vivo')},1)}
- function monta(c,e,f,g){cur=c;host=document.createElement('div');host.id='mph';$('#mph').replaceWith(host);c.root=EX.createRoot(host);
+ function monta(c,e,f,g){cur=c;host=document.createElement('div');host.id='mph';$('#mph').replaceWith(host);entradas(host);c.root=EX.createRoot(host);
   c.ini={elements:EX.restoreElements(e,null),files:f,appState:{gridModeEnabled:true,currentItemRoughness:0,currentItemRoundness:'sharp',currentItemFontFamily:EX.FONT_FAMILY.Nunito,...(g?{viewBackgroundColor:g}:{})},scrollToContent:true};desenha()}
- function desenha(){const c=cur;if(!c)return;const h=EX.React.createElement,M=EX.MainMenu,D=M.DefaultItems;
-  c.root.render(h(EX.Excalidraw,{initialData:c.ini,theme:escuro()?'dark':'light',langCode:'pt-BR',name:$('#mpn')?.textContent||L[c.k][c.i]?.n||'Mapa',excalidrawAPI:a=>c.api=a,onChange:(e,s)=>mudou(c,e,s),autoFocus:true,aiEnabled:false,validateEmbeddable:false,
-   UIOptions:{canvasActions:{loadScene:false,export:false,saveToActiveFile:false,toggleTheme:false}}},h(M,null,h(D.SaveAsImage),h(D.Help),...(c.k=='p'?[h(D.ClearCanvas,{key:1})]:[]),h(M.Separator),h(D.ChangeCanvasBackground))))}
+ /** Opções do Excalidraw que estavam no menu do botão direito: nome e atalho. O Excalidraw não traduz metade delas. */
+ const OP={copyAsPng:['Copiar como PNG','Shift+Alt+C'],copyAsSvg:['Copiar como SVG'],copyText:['Copiar como texto'],gridMode:['Grade',"Ctrl+'"],objectsSnapMode:['Alinhar aos objetos','Alt+S'],zenMode:['Modo zen','Alt+Z'],viewMode:['Só visualizar','Alt+R'],stats:['Medidas do mapa e das formas','Alt+/'],unlockAllElements:['Desbloquear tudo']};
+ // a ação parte do estado do editor na hora em que roda: antes de o menu fechar, ela o reabriria
+ function Opcao({c,n}){const A=c.api.actionManager,a=A.actions[n],s=c.api.getAppState(),on=a.checked?.(s);
+  return A.isActionEnabled(a)&&!(s.viewModeEnabled&&a.viewMode===false)?EX.React.createElement(EX.MainMenu.Item,{icon:a.icon,shortcut:OP[n][1],selected:on,'aria-pressed':on,onSelect:()=>setTimeout(()=>A.executeAction(a,'contextMenu'))},OP[n][0]):null}
+ function desenha(){const c=cur;if(!c)return;const h=EX.React.createElement,M=EX.MainMenu,D=M.DefaultItems,op=(...N)=>N.map(n=>h(Opcao,{key:n,c,n}));
+  c.root.render(h(EX.React.Fragment,null,h('div',{className:'mpc',ref:e=>c.cam=e}),h(EX.Excalidraw,{initialData:c.ini,theme:escuro()?'dark':'light',langCode:'pt-BR',name:$('#mpn')?.textContent||L[c.k][c.i]?.n||'Mapa',excalidrawAPI:a=>c.api=a,onChange:(e,s)=>mudou(c,e,s),...(c.k=='c'?{onPointerUpdate:x=>mexe(c,x.pointer),onScrollChange:(x,y,z)=>{c.vista=[x,y,z.value];if(c.pts.size)alinha(c)}}:{}),autoFocus:true,aiEnabled:false,validateEmbeddable:false,
+   UIOptions:{canvasActions:{loadScene:false,export:false,saveToActiveFile:false,toggleTheme:false}}},h(M,null,h(D.SaveAsImage),op('copyAsPng','copyAsSvg','copyText'),h(M.Separator),op('gridMode','objectsSnapMode','zenMode','viewMode','stats'),h(M.Separator),op('unlockAllElements'),c.k=='p'&&h(D.ClearCanvas),h(D.Help),h(M.Separator),h(D.ChangeCanvasBackground)))))}
+/** Ctrl de verdade. O gesto de pinça do touchpad também chega como roda com ctrlKey, sem a tecla. */
+ let ctrl=false;for(const t of ['keydown','keyup'])document.addEventListener(t,e=>ctrl=e.ctrlKey||e.metaKey,true);
+ /** Troca comandos do mouse antes de o Excalidraw ver: a roda dá zoom e Ctrl + roda move a vista. O botão direito arrasta a vista, como o do meio, e sem arrastar abre o menu. */
+ function entradas(H){let dir=0;const tela=e=>e.target.tagName=='CANVAS';
+  H.addEventListener('wheel',e=>{if(!e.isTrusted||e.shiftKey||!tela(e)&&e.target.tagName!='TEXTAREA')return;e.preventDefault();e.stopPropagation();const pinca=e.ctrlKey&&!ctrl;
+   e.target.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY,deltaX:e.deltaX,deltaY:e.deltaY,ctrlKey:pinca||!(e.ctrlKey||e.metaKey)}))},{capture:true,passive:false});
+  H.addEventListener('pointerdown',e=>{if(e.button!=2||!tela(e))return;e.stopPropagation();dir=1;const T=e.target,{clientX:x,clientY:y}=e;
+   T.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,clientX:x,clientY:y,button:1,buttons:4}));
+   addEventListener('pointerup',u=>{setTimeout(()=>dir=0,50);if(Math.hypot(u.clientX-x,u.clientY-y)<5)setTimeout(()=>T.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:u.clientX,clientY:u.clientY,button:2})))},{once:true,capture:true})},true);
+  // o menu do navegador vem ao apertar (Mac e Linux) ou ao soltar (Windows). Quem abre o do mapa é o pointerup acima
+  H.addEventListener('contextmenu',e=>{if(dir&&e.isTrusted){e.preventDefault();e.stopPropagation()}},true)}
  const soma=e=>e.reduce((a,x)=>a+x.version+x.versionNonce%997,e.length);
- function mudou(c,e,s){if(c!=cur)return;c.s=s;const v=soma(e)+s.viewBackgroundColor;if(v==c.vs)return;const n=c.vs==null;c.vs=v;if(n&&c.k=='c')imagens(c);if(n||!c.api)return; // a primeira chamada é a abertura
-  est(c.k=='p'?'Salvando…':'Enviando…');
-  if(c.k=='c'){c.t??=setTimeout(()=>grava(c),450);return}
+ function mudou(c,e,s){if(c!=cur)return;if(c.k=='c'&&c.oi)marca(c);c.s=s;const v=soma(e)+s.viewBackgroundColor;if(v==c.vs)return;const n=c.vs==null;c.vs=v;if(n&&c.k=='c')imagens(c);if(n||!c.api)return; // a primeira chamada é a abertura
+  if(c.k=='c'){c.mu=1;marca(c);return}
+  est('Salvando…');
   // pessoal: grava quando o jogador para por 0,9 s, ou a cada 4 s se ele não parar
   clearTimeout(c.t);c.t0??=Date.now();c.t=setTimeout(()=>grava(c),Math.max(0,Math.min(900,c.t0+4e3-Date.now())))}
+/** Comunitário: envia o que mudou e o caminho do ponteiro. Entre dois envios passa ao menos 0,12 s, ou mais quando o último foi grande (40 KB por segundo). */
+ const marca=(c,ms=Math.max(16,(c.ue||0)+Math.max(120,Math.min(1e3,(c.tam||0)/40))-performance.now()))=>{c.t??=setTimeout(()=>grava(c),ms)};
+ // shortcut: cada aba aberta deixa uma chave de uns 15 bytes no mapa. Se um dia pesar, liberar nas regras a exclusão das chaves com ~
+ const EU='~'+uid(),meuNome=()=>nome(S?.jo||Object.values(lsRead()).find(x=>x?.jo)?.jo).slice(0,30);
+ const alinha=c=>{const [x,y,z]=c.vista||[0,0,1],s=c.cam.style;s.transform=`translate(${x*z}px,${y*z}px) scale(${z})`;s.setProperty('--iz',1/z)};
+ /** O ponteiro andou: guarda um ponto a cada 30 ms, para os outros verem o caminho e não só o destino. Sozinho no mapa, não envia nada. */
+ function mexe(c,{x,y}){if(!c.gente.size)return;const n=performance.now();c.p0??=n;c.px=[Math.round(x),Math.round(y)];if(n-(c.pu||0)>30){c.pu=n;c.tr.push(...c.px)}marca(c)}
+ /** Ponteiro de outro jogador: percorre os pontos recebidos no tempo em que foram feitos. Some ao sair do mapa ('') ou depois de 30 s sem andar.
+  * Quem chega se anuncia sem pontos, e quem já estava responde uma vez. Assim cada um sabe se há alguém para ver o seu ponteiro. */
+ function ponteiro(c,k,j){if(k==EU)return;let o,e=c.pts.get(k);try{o=JSON.parse(j)}catch(x){}const p=(Array.isArray(o?.p)?o.p:[]).slice(-80),P=[],fora=()=>{e.remove();c.pts.delete(k)};
+  for(let a=0;a+1<p.length;a+=2)if(Number.isFinite(p[a])&&Number.isFinite(p[a+1]))P.push(p[a]+'px '+p[a+1]+'px');
+  if(!o){c.gente.delete(k);return e&&fora()}
+  if(!c.gente.has(k)){c.gente.add(k);c.oi=1;marca(c)}
+  if(!P.length)return;
+  const de=e&&getComputedStyle(e).translate;
+  if(!e){e=document.createElement('div');e.className='mpp';e.innerHTML='<svg viewBox="0 0 12 16" aria-hidden=true><path d="M0 0v14l3.8-3.4H10z"/></svg><b></b>';e.style.setProperty('--h',[...k].reduce((a,x)=>(a*31+x.charCodeAt())%360,7)*137%360);c.pts.set(k,e);c.cam.append(e);alinha(c)}
+  e.lastChild.textContent=nome(o.n)||'Jogador';e.style.translate=P.at(-1);
+  e.an?.cancel();if(de&&!RM.matches)e.an=e.animate([de,...P].map(translate=>({translate})),Math.max(60,Math.min(1e3,+o.d||0))); // duas animações juntas no mesmo elemento tirariam as duas da placa de vídeo
+  clearTimeout(e.sai);e.sai=setTimeout(fora,3e4)}
  const usadas=(c,e)=>{const f=c.api.getFiles();return Object.fromEntries(e.filter(x=>x.fileId&&f[x.fileId]).map(x=>[x.fileId,f[x.fileId]]))};
- /** Grava o que mudou: o desenho inteiro no navegador, ou só os elementos mais novos que os do servidor. */
- async function grava(c){clearTimeout(c.t);c.t=c.t0=null;if(!c.api)return;
+ /** Grava o que mudou: o desenho inteiro no navegador, ou só o ponteiro e os elementos mais novos que os do servidor, inclusive o que ainda está sendo desenhado.
+  * fim 1: o mapa está fechando. 2: a página está fechando, e o navegador só aceita um envio sem resposta. */
+ async function grava(c,fim){clearTimeout(c.t);c.t=c.t0=null;if(!c.api)return;
   if(c.k=='p'){const e=c.api.getSceneElements();const f=usadas(c,e);try{for(const a in f)if(!c.fs.has(a)){await put('f',c.i+'/'+a,f[a]);c.fs.add(a)}await put('c',c.i,{e,g:c.s?.viewBackgroundColor});await muda('p',c.i,{m:Date.now()});if(c==cur&&!c.t)est('Salvo neste navegador')}catch(x){est('Sem espaço neste navegador. Exporte o mapa')}return}
-  const up={},ant=[],em=[c.s?.newElement?.id,c.s?.editingTextElement?.id,c.s?.multiElement?.id];let fica=0;
-  const E=c.api.getSceneElementsIncludingDeleted();
-  for(const e of E){const s=c.srv.get(e.id);if(s?e.version<s[0]||e.version==s[0]&&e.versionNonce>=s[1]:e.isDeleted)continue;if(em.includes(e.id)){fica=1;continue} // o traço em andamento vai inteiro quando terminar
-   c.eco.add(up[e.id]=js(e.isDeleted?{id:e.id,version:e.version,versionNonce:e.versionNonce,isDeleted:true}:e));ant.push([e.id,s]);c.srv.set(e.id,[e.version,e.versionNonce])}
-  try{const f=usadas(c,E.filter(e=>!e.isDeleted));for(const i in f)if(!c.fs.has(i)){c.fs.add(i);try{await Fb.send('mapaf/'+c.i+'/'+i,'PUT',JSON.stringify(await reduz(f[i])))}catch(x){c.fs.delete(i);throw x}}
-   if(ant.length){await Fb.send('mapae/'+c.i,'PATCH',up);if(Date.now()-(c.m||0)>6e4){c.m=Date.now();muda('c',c.i,{m:TS}).catch(()=>{})}}
-   if(c==cur&&!c.t&&!fica)est('Ao vivo');if(fica&&c==cur)c.t??=setTimeout(()=>grava(c),450)}
-  catch(x){ant.forEach(([i,s])=>{c.eco.delete(up[i]);s?c.srv.set(i,s):c.srv.delete(i)});est(/^4/.test(x.message)?'O servidor recusou a mudança':'Sem conexão. As mudanças vão quando ela voltar');if(c==cur)c.t??=setTimeout(()=>grava(c),5e3)}}
- /** Junta por 80 ms as mudanças que chegam e, com a aba escondida, até ela voltar. O eco do que saiu daqui é descartado sem ler. */
- function recebe(c,E){for(const [i,j] of E)c.eco.delete(j)||c.fila.set(i,j);if(c.fila.size&&!document.hidden)c.r??=setTimeout(()=>{c.r=null;if(c==cur)aplica(c)},80)}
+  // um envio por vez: dois fora de ordem deixariam a versão velha no servidor
+  if(c.voo&&!fim){c.mais=1;return}
+  const up={},ant=[],n=performance.now();
+  if(c.mu){c.mu=0;const E=c.api.getSceneElementsIncludingDeleted(),f=c.api.getFiles(),em=[c.s?.newElement?.id,c.s?.multiElement?.id],
+    poe=(e,j)=>{c.eco.add(up[e.id]=j);ant.push([e.id,c.srv.get(e.id)]);c.srv.set(e.id,[e.version,e.versionNonce])},lapide=e=>poe(e,JSON.stringify({id:e.id,version:e.version,versionNonce:e.versionNonce,isDeleted:true}));
+   for(const e of E){const s=c.srv.get(e.id);if(s?e.version<s[0]||e.version==s[0]&&e.versionNonce>=s[1]:e.isDeleted||EX.isInvisiblySmallElement(e)||e.type=='text'&&!e.text)continue;
+    if(e.isDeleted){lapide(e);continue}
+    if(f[e.fileId]&&!c.fs.has(e.fileId)){sobe(c,f[e.fileId],e);continue} // a imagem vai antes do elemento que a usa
+    if(em.includes(e.id))c.and.add(e.id);poe(e,js(e))}
+   // desenho enviado pela metade e cancelado some da cena sem virar elemento apagado
+   for(const i of c.and)if(!E.some(e=>e.id==i)){const s=c.srv.get(i);if(s)lapide({id:i,version:s[0]+1,versionNonce:1});c.and.delete(i)}else if(!em.includes(i))c.and.delete(i)}
+  if(fim){up[EU]='';c.px=null;c.oi=c.mais=0}else if(c.oi||c.px){up[EU]=JSON.stringify({n:meuNome(),p:[...c.tr,...c.px||[]],d:Math.round(n-(c.p0??n))});c.tr=[];c.px=c.p0=null;c.oi=0}
+  if(!Object.keys(up).length)return;
+  const vai=()=>Fb.send('mapae/'+c.i,'PATCH',up);
+  if(fim==2)return void(Fb.adeus('mapae/'+c.i,'PATCH',up)||vai().catch(()=>{}));
+  c.ue=n;c.tam=Object.values(up).reduce((a,j)=>a+j.length,0);
+  try{const antes=c.voo;await(c.voo=(async()=>{if(antes)await antes.catch(()=>{});await vai()})());
+   if(ant.length&&Date.now()-(c.m||0)>6e4){c.m=Date.now();muda('c',c.i,{m:TS}).catch(()=>{})}
+   if(c==cur)est('Ao vivo')}
+  catch(x){ant.forEach(([i,s])=>{c.eco.delete(up[i]);s?c.srv.set(i,s):c.srv.delete(i)});est(/^4/.test(x.message)?'O servidor recusou a mudança':'Sem conexão. As mudanças vão quando ela voltar');if(c==cur&&ant.length){c.mu=1;marca(c,5e3)}}
+  c.voo=null;if(c.mais&&c==cur){c.mais=0;grava(c)}}
+ /** Envia uma imagem à parte, sem segurar o resto. O servidor recusa a que já tem, e aí basta o elemento. */
+ async function sobe(c,f,e){const q=c.sb.get(f.id);if(q){q[e.id]=js(e);return}c.sb.set(f.id,{[e.id]:js(e)});est('Enviando imagem…');let ms=0;
+  try{const j=JSON.stringify(await reduz(f));if(j.length>=4e6)ok('Imagem grande demais para o mapa comunitário. Os outros não vão vê-la');else await Fb.send('mapaf/'+c.i+'/'+f.id,'PUT',j);c.fs.add(f.id)}catch(x){if(/^4/.test(x.message))c.fs.add(f.id);else ms=5e3}
+  const E=c.sb.get(f.id);c.sb.delete(f.id);if(c==cur){c.mu=1;marca(c,ms)}else Fb.send('mapae/'+c.i,'PATCH',E).catch(()=>{})} // saiu do mapa durante o envio: o elemento vai daqui
+ /** Junta por 80 ms as mudanças que chegam, ou mais num mapa pesado: redesenhar toma no máximo 1/4 do tempo. Com a aba escondida, espera ela voltar. O eco do que saiu daqui é descartado sem ler. */
+ function recebe(c,E){for(const [i,j] of E)c.eco.delete(j)||c.fila.set(i,j);if(c.fila.size&&!document.hidden)c.r??=setTimeout(()=>{c.r=null;if(c!=cur)return;const t=performance.now();aplica(c);requestAnimationFrame(()=>setTimeout(()=>c.da=performance.now()-t))},Math.max(80,Math.min(1e3,(c.da||0)*4)))}
  document.addEventListener('visibilitychange',()=>{if(cur?.fila?.size)recebe(cur,[])});
  /** Mudanças dos outros. Vence a versão maior de cada elemento e, no empate, o menor versionNonce, que é a regra do Excalidraw. */
  function aplica(c){if(!c.api)return recebe(c,[]);const E=[...c.fila];c.fila.clear();const loc=new Map(c.api.getSceneElementsIncludingDeleted().map(e=>[e.id,e])),R=[];let meu=0;
@@ -1495,11 +1559,11 @@ ${k=='p'?'<button class=sm data-a=mpc>Carregar arquivo</button>':''}${X.length?`
    if(!o.isDeleted)R.push(o);else if(l)R.push({...l,isDeleted:true,version:o.version,versionNonce:o.versionNonce})}
   if(R.length){const S=c.api.getSceneElementsIncludingDeleted(),V=EX.restoreElements(R.filter(x=>!x.isDeleted).sort(porOrdem),null),N=EX.reconcileElements(S,[...V,...R.filter(x=>x.isDeleted)],c.api.getAppState());
    c.api.updateScene({elements:N,captureUpdate:EX.CaptureUpdateAction.NEVER});if(R.some(x=>x.fileId))imagens(c)}
-  if(meu)c.t??=setTimeout(()=>grava(c),450)}
+  if(meu){c.mu=1;marca(c)}}
  /** Busca as imagens que os elementos usam e ainda não estão aqui. */
  async function imagens(c){if(!c.api)return setTimeout(()=>c==cur&&imagens(c),100);const f=c.api.getFiles();for(const e of c.api.getSceneElements())if(e.fileId&&!f[e.fileId]&&!c.fs.has(e.fileId)){c.fs.add(e.fileId);const a=arq(await Fb.get('mapaf/'+c.i+'/'+e.fileId).catch(()=>null));a&&c==cur?c.api.addFiles([a]):c.fs.delete(e.fileId)}}
  /** Fecha o editor, gravando antes o que falta. */
- function sai(){seq++;const c=cur;if(!c)return;if(c.t)grava(c);cur=null;c.st?.close();c.root.unmount();host=null}
+ function sai(){seq++;const c=cur;if(!c)return;if(c.k=='c'||c.t)grava(c,1);cur=null;c.st?.close();c.root.unmount();host=null}
  const vai=v=>{vt(()=>{sai();F.mp=v;fsave();render();$('#m').scrollTo(0,0)},v?1:-1)};
  const avisa=e=>ok(/^4/.test(e.message)?'O servidor recusou. Confira as regras do Firebase':'Sem conexão com o servidor');
  /** Ações da aba. @returns {Promise<boolean>} se a ação era daqui */
@@ -1522,7 +1586,7 @@ ${k=='p'?'<button class=sm data-a=mpc>Carregar arquivo</button>':''}${X.length?`
  /** Arquivo .excalidraw vira um mapa pessoal novo. */
  async function importa(o,n){try{const e=o.elements.filter(x=>x&&TIPOS.includes(x.type)&&!x.isDeleted),f=Object.fromEntries(Object.entries(o.files||{}).map(([i,x])=>[i,arq(JSON.stringify(x))]).filter(([,x])=>x));
    const i=await cria('p',n.replace(/\.\w+$/,''),{e,f,g:o.appState?.viewBackgroundColor});ok('Mapa carregado');tab=='m'?vai('p:'+i):0}catch(x){ok('Não foi possível guardar o mapa neste navegador')}}
- return {vista,depois,act,importa,desenha,le,js,grava:()=>cur?.t&&grava(cur),desfaz:()=>host?.querySelector('[data-testid=button-undo],.undo-button-container button')?.click()}})();
+ return {vista,depois,act,importa,desenha,le,js,grava:fecha=>cur&&(cur.t||fecha&&cur.k=='c')&&grava(cur,fecha&&2),desfaz:()=>host?.querySelector('[data-testid=button-undo],.undo-button-container button')?.click()}})();
 
 function help(){return `<div class=dh><b>Como usar a ficha</b><button class="ic hb" data-a=cx aria-label=Fechar autofocus>&#10005;</button></div>
 <h3>Salvar e carregar</h3><ul><li>Com o salvamento automático ligado (padrão), a ficha fica guardada neste navegador e aparece na tela inicial.</li><li><b>Exportar ficha</b>, em Opções, salva um arquivo .json ou copia o código da ficha para mandar no chat do grupo. Guarde um dos dois: é o backup e o jeito de levar a ficha para outro aparelho. <b>Carregar ficha</b> abre o arquivo ou o código colado.</li><li>Com uma ficha aberta, tocar em ARDEN VUL no topo troca de ficha.</li><li>Limpar os dados do navegador apaga as fichas que não foram exportadas. O Safari faz isso sozinho após 7 dias sem visitar o site. A tela inicial mostra quando cada ficha foi exportada pela última vez.</li><li>Títulos com seta abrem e fecham os detalhes do bloco. Fechado, o bloco mostra só o resumo. Todos começam fechados, e a ficha lembra a escolha neste navegador.</li><li>No celular, dentro da ficha, as abas, Desfazer, Tela cheia, Ajuda e as opções ficam no menu, à direita do topo. O X volta da ajuda para o menu e do menu para a aba.</li><li><b>&#8630;</b> no topo (Desfazer, no menu do celular) ou Ctrl+Z desfaz a última alteração. Exclusões de item e feitiço podem ser desfeitas.</li><li>Em <b>Opções</b> há três temas: Preto, Cinza e Branco. Auto segue o aparelho.</li><li>Recarregar a página reabre a mesma ficha e aba. O botão Voltar do navegador volta para a aba anterior.</li></ul>
@@ -1530,7 +1594,7 @@ function help(){return `<div class=dh><b>Como usar a ficha</b><button class="ic 
 <h3>Inventário</h3><ul><li><b>Corpo</b> guarda armas, armaduras, anéis, colares, e também mochilas, sacos e bolsas de cinto vestidos. O limite é o peso máximo da classe de peso D da classe.</li><li>Contêineres ficam um dentro do outro. O cabeçalho dourado abre e fecha o conteúdo, e a linha na base mostra quanto da capacidade está ocupada. Vazio, o contêiner aparece como um item comum. Um contêiner especial pode ter redução de peso: o conteúdo pesa menos para quem o carrega.</li><li>Arraste a linha de um item para mudar a ordem ou para dentro de outro contêiner, até recolhido. No toque, segure a linha por um instante antes de arrastar. No teclado, Alt com seta para cima ou para baixo muda a ordem. Arrastar leva a pilha inteira, e <b>Mover</b> pergunta quantas.</li><li>Toque num item para ver a descrição, mudar a quantidade, <b>Editar</b>, <b>Renomear</b>, <b>Mover</b> ou <b>Excluir</b>. Nos contêineres com conteúdo, as ações ficam no <b>&#8943;</b>. Com mais de uma unidade, a ficha pergunta quantas mover. Contêineres levam o conteúdo junto.</li><li><b>Adicionar item</b> fica acima de Guardado fora e mantém o local escolhido para o próximo item.</li><li><b>Guardado fora</b> serve para o baú do ponto seguro, um quarto ou o banco. Nada ali conta no peso.</li><li>A classe de peso (A a D) vem da soma de tudo o que está com o personagem e define o movimento. Desgaste de 5 ou mais reduz a classe.</li><li><b>Comprar</b> adiciona o item e desconta o preço un. (em prata) vezes a quantidade das moedas carregadas, no valor exato quando dá. Se faltar troco, usa uma moeda maior e o troco volta em ouro, prata e cobre no mesmo contêiner dela. O preço vem do comércio e pode ser alterado. <b>Adicionar</b> ignora o preço. Moedas do mesmo tipo no mesmo lugar viram uma pilha só.</li><li>Armas de disparo no Corpo mostram a munição carregada: pedras, flechas ou virotes.</li><li><b>Editar</b> abre a edição do item: peso por unidade, local, capacidade, redução de peso, CA, moeda, tipo-base e notas. O tipo-base mantém uma arma, munição ou armadura renomeada (ex.: Espada do avô) na proficiência, no acerto e na contagem de munição. <b>Copiar código do item</b> gera um texto para colar na ficha de outro jogador com <b>Colar código</b>.</li></ul>
 <h3>Magia</h3><ul><li>A aba aparece para Arcanista e Devoto. Lutador, Andarilho e Ladino podem ligá-la em <b>Opções</b> e definir lista arcana e/ou divina, espaços de feitiço, nível máximo e divindade. O Feitiço Representante é só do Devoto.</li><li>Decorar respeita os Espaços de Feitiço e o nível máximo. Conjurar remove o feitiço da mente.</li><li><b>Grimórios e pergaminhos</b> reúne os feitiços escritos nos itens do inventário que têm grimório ou pergaminho no nome. <b>Anotar</b> escreve um feitiço num deles. Decorar mantém o texto. Conjurar lendo apaga o texto, e um grimório pode soltar os outros feitiços em cadeia. Um pergaminho chamado <b>Pergaminho: Sono</b> já entra com o feitiço.</li><li><b>Novo feitiço</b>, no fim de cada lista, cria um feitiço desta ficha. Ele aparece no nível escolhido e pode ser decorado. O ✕ ao lado do nome o exclui.</li><li>O nome de cada feitiço abre a página dele no Notion. <b>Novo ritual</b> zera os usos do Feitiço Representante.</li></ul>
 <h3>Anotações</h3><ul><li>O caderno é um só neste navegador e vale para todos os personagens. Abre pela aba Anotações ou pela tela inicial, e salva sozinho.</li><li>Os blocos à esquerda são as pastas. Arraste pastas e páginas para mudar a ordem, ou solte uma página numa pasta para mudá-la de lugar. O <b>&#8943;</b> renomeia, move e exclui. No toque, arraste as páginas pela alça de pontos.</li><li><b>Editar</b> (ou dois cliques no texto) abre a escrita em Markdown: títulos, negrito, itálico, riscado, listas, tarefas, citação, link, tabela e código. Tarefas podem ser marcadas durante a leitura. <b>Tela cheia</b> usa as duas páginas do livro para a nota aberta.</li><li>As anotações não vão no arquivo da ficha. <b>Exportar</b>, abaixo do livro ou na tela inicial, salva só elas. Fichas antigas passam as anotações para uma pasta com o nome do personagem.</li></ul>
-<h3>Mapas</h3><ul><li>Os mapas não pertencem a um personagem. Abrem pela aba Mapas ou pela tela inicial.</li><li><b>Comunitários</b>: qualquer jogador cria, edita, renomeia e exclui, e as mudanças aparecem ao vivo para todos. <b>Pessoais</b>: ficam só neste navegador.</li><li>O <b>&#8943;</b> copia um mapa de um grupo para o outro, exporta e exclui. Excluir manda para a lixeira por 30 dias. O arquivo .excalidraw exportado também abre em excalidraw.com.</li><li>O mapa abre com grade. O menu do editor salva como imagem, muda o fundo e lista os atalhos.</li></ul>
+<h3>Mapas</h3><ul><li>Os mapas não pertencem a um personagem. Abrem pela aba Mapas ou pela tela inicial.</li><li><b>Comunitários</b>: qualquer jogador cria, edita, renomeia e exclui. O ponteiro, com o nome do jogador, e o desenho de cada um aparecem ao vivo para todos. <b>Pessoais</b>: ficam só neste navegador.</li><li>O <b>&#8943;</b> copia um mapa de um grupo para o outro, exporta e exclui. Excluir manda para a lixeira por 30 dias. O arquivo .excalidraw exportado também abre em excalidraw.com.</li><li>A roda do mouse dá zoom. <b>Ctrl</b> com a roda sobe e desce a vista, e <b>Shift</b> com a roda anda para os lados. Arrastar com o botão direito ou o do meio também move a vista.</li><li>O mapa abre com grade. O menu de três linhas salva e copia como imagem, liga e desliga a grade, muda o fundo e lista os atalhos.</li></ul>
 <h3>Dados</h3><ul><li>A aba <b>Dados</b> rola com os comandos do Rollem (lista em Comandos, na própria aba). Cada rolagem aparece na hora para todos os jogadores e o mestre, com o nome do jogador e do personagem.</li><li>O histórico fica guardado por 30 dias. Preencha Jogador(a) na aba Personagem para as rolagens saírem com o seu nome.</li></ul>
 <h3>Mestre</h3><ul><li>Com a ficha aberta, ela vai para o mestre a cada alteração e uma vez por minuto, sem as anotações. Os outros jogadores não a veem.</li><li>O mestre pode mudar PV, Desgaste e itens. A mudança chega na hora com a ficha aberta, ou quando você abrir a ficha de novo, e ↶ desfaz.</li><li>Uma ficha sem sinal há 1 dia sai do servidor. Abrir a ficha envia de novo.</li></ul>`}
 
@@ -1855,7 +1919,7 @@ $('#im').addEventListener('toggle',e=>ib?.setAttribute('aria-expanded',e.newStat
 $('#fi').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;
  try{o=JSON.parse(await f.text())}catch(x){}if(o?.type=='excalidraw'&&Array.isArray(o.elements))return Mp.importa(o,f.name);const c=o&&!o.cl&&nfix(o);if(c)return nimp(c);const s=fix(o);if(!s)return ok('Arquivo inválido');imp(s)});
 // o celular pode fechar a aba sem disparar beforeunload: o salvamento automático grava ao esconder a página
-const flush=()=>{Mp.grava();if(nd)nsave();if(dirty&&auto){clearTimeout(sid);save()}};
+const flush=e=>{Mp.grava(e);if(nd)nsave();if(dirty&&auto){clearTimeout(sid);save()}};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 addEventListener('beforeunload',e=>{if(dirty&&!auto)e.preventDefault()});
 addEventListener('popstate',e=>e.hasUAVisualTransition?route():vt(route,-1));
@@ -1944,7 +2008,8 @@ if(location.hash=='#test')(async()=>{const a=(c,m)=>console[c?'log':'error']((c?
  a(fix({cl:'ladino',it:[{i:'c',n:'Saco',cap:9},{i:'v',n:'Pote',cap:9},{i:'a',n:'A'},{n:'B',c:'c'}]}).it.map(x=>x.n).join()=='A,B,Pote,Saco'&&fix({cl:'ladino',or:1,it:[{i:'c',n:'Saco',cap:9},{i:'a',n:'A'}]}).it[0].n=='Saco','ordem: ficha antiga é arrumada uma vez, a nova mantém a do jogador');
  {const e=o=>JSON.stringify({id:'a',version:1,versionNonce:2,type:'rectangle',...o});a(Mp.le('a',e())&&Mp.le('a',e({isDeleted:true,type:undefined}))&&![e({id:'b'}),e({type:'iframe'}),e({version:'x'}),'{',null,'5'].some(j=>Mp.le('a',j)),'mapa: elemento inválido do servidor é recusado');
   a(Mp.js({type:'freedraw',points:[[0,0],[1.23456,-2.999]],pressures:[.50001],angle:1.23456})=='{"type":"freedraw","points":[[0,0],[1.23,-3]],"pressures":[0.5],"angle":1.23456}'&&Mp.js({type:'line',points:[[.123456,0]]}).includes('.123456'),'mapa: só o traço livre é arredondado');
-  const p={b:'um dois'};a(palp(p)==2&&(p.b+=' três',palp(p)==3),'contagem de palavras acompanha o texto')}
+  const p={b:'um dois'};a(palp(p)==2&&(p.b+=' três',palp(p)==3),'contagem de palavras acompanha o texto');
+  const L=b=>nfix({f:[{n:'x',p:[{t:'Links',b}]}]}).f[0].p[0].b;a(LNK0.includes('tldraw')&&!LNK.includes('tldraw')&&L(LNK0)==LNK&&L(LNK0+' meu')==LNK0+' meu','nota padrão sem o mapa antigo, nota editada intacta')}
  a(md('- a\n  - b\n- [x] c')=='<ul><li>a<ul><li>b</li></ul></li><li class=tk><input type=checkbox data-tk=2 checked aria-label="Tarefa"><span>c</span></li></ul>','markdown: lista aninhada e tarefa com o número da linha');
  a(md('| A | B |\n| --- | --- |\n| 1 | *2* |').includes('<td><i>2</i></td>')&&md('> x\n\n```\n**y**\n```')=='<blockquote><p>x</p></blockquote><pre><code>**y**</code></pre>'&&md('`**a**` ~~b~~')=='<p><code>**a**</code> <s>b</s></p>','markdown: tabela, citação, código e riscado');
  {const n0=N;N=nNovo();const f={no:'Zé',nt:[{t:'Links da Campanha',b:LNK},{t:'',b:''},{t:'Sessão 1',b:'x'}]},q=ntake(f),k=N.f.at(-1);
