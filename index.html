@@ -36,7 +36,7 @@ header.sc{box-shadow:0 6px 16px -14px #0008}
 nav{position:relative;display:flex;gap:2px;flex:1}
 /* largura-base de 100px e scale = largura/100: com 1px, o zoom de 130% gerava 1,3px que o navegador arredonda ao rasterizar, e o risco saía maior ou menor que a aba */
 #ti{position:absolute;left:0;bottom:0;width:100px;height:3px;background:var(--ac);transform-origin:0 0;pointer-events:none}
-/* resumo PV, CA, Desgaste e Carga no topo */
+/* resumo PV, CA e Carga no topo */
 #sm{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--mt);font-variant-numeric:tabular-nums}
 #sm b{color:var(--tx);font-weight:600}
 #sm b,.big>[data-o]{display:inline-block}
@@ -213,8 +213,6 @@ textarea.t2{min-block-size:2lh}
 .note{font-size:13px;color:var(--mt);margin-top:8px}
 .warn{font-size:13px;color:var(--bd);margin-top:8px}
 .warn:empty{display:none}
-.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.dg input{text-align:center;font-size:19px;font-weight:600}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}
 .kv dt{color:var(--mt)}
 .kv dd{text-align:right;font-variant-numeric:tabular-nums}
@@ -493,7 +491,7 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 <header>
 <div class=br><button id=bt data-a=hm title="Trocar de ficha" disabled>Arden Vul</button><span id=cn></span></div>
 <nav id=tb aria-label=Abas></nav>
-<div id=sm class=ns><span>PV <b data-o=pvt></b></span><span>CA <b data-o=ca></b></span><span>Desgaste <b data-o=dgt></b></span><span>Carga <b data-o=we></b></span></div>
+<div id=sm class=ns><span>PV <b data-o=pvt></b></span><span>CA <b data-o=ca></b></span><span>Carga <b data-o=we></b></span></div>
 <div class=tr>
 <button data-a=un class="ns hb" title="Desfazer (Ctrl+Z)" aria-label=Desfazer>&#8630;</button>
 <button data-a=op>Opções</button>
@@ -542,13 +540,13 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 <fieldset><legend>Atributos <span class=mut>(3d6 cada, 3 a 18)</span></legend>
 <div class=nr><button type=button class=sm id=nra data-a=ra>Rolar 3d6 para todos</button><span class=note id=nrn style=margin:0></span></div>
 <div class=dz-tray id=nrt hidden aria-hidden=true></div><div class=a6 id=nat></div></fieldset>
-<fieldset class=xa><legend>Arcanista</legend>
+<fieldset class=xa><legend>Mago</legend>
 <div class=fg>
 <label class=f><span class=lb>Pergaminho 1</span><select name=s1 class=sp1></select></label>
 <label class=f><span class=lb>Pergaminho 2</span><select name=s2 class=sp1></select></label>
 <label class=f><span class=lb>Foco de estudo</span><select name=fo><button><selectedcontent></selectedcontent></button><option>Alteração</option><option>Criação</option><option>Percepção</option></select></label>
 </div></fieldset>
-<fieldset class=xd><legend>Devoto</legend>
+<fieldset class=xd><legend>Clérigo</legend>
 <div class=fg>
 <label class=f><span class=lb>Divindade</span><input name=dv autocomplete=off></label>
 <label class=f><span class=lb>Domínio</span><select name=dm><button><selectedcontent></selectedcontent></button><option value=ordem>Ordem</option><option value=neutro>Neutralidade</option><option value=caos>Caos</option></select></label>
@@ -752,44 +750,44 @@ const AT=[['fo','FOR','Força'],['de','DES','Destreza'],['co','CON','Constituiç
 const SV=[['M','Morte & Veneno','Toxinas, doenças e efeitos letais'],['I','Item Mágico','Efeito direto de varinhas, anéis, cajados e pergaminhos'],['P','Paralisia & Petrificação','Efeitos que imobilizam o corpo'],['E','Esquiva e Reflexo','Sopros, bolas de fogo, armadilhas'],['F','Feitiço','Efeitos prejudiciais de feitiços']];
 const MV={A:['15 m','48 m','2h00','1 em 12'],B:['12 m','42 m','2h30','1 em 10'],C:['9 m','36 m','3h00','1 em 8'],D:['6 m','24 m','3h30','1 em 6']};
 const MO={cc:['Ciclo de cobre',1],cp:['Ciclo de prata',10],ce:['Ciclo de electrum',50],co:['Ciclo de ouro',100],cpl:['Ciclo de platina',500]};
-const U=[1,2,4,6,8,10]; // nível de classe que libera cada nível de feitiço
+const PC=[400,600,800,1600]; // peso máximo (c) das classes de peso A a D, igual para todas as classes
 const rp=(...a)=>a.flatMap(([s,n])=>Array(n).fill(s.split(',').map(Number)));
 const ARMAS=['Adaga','Machado de mão','Espada','Maça','Lança','Cajado','Machado de batalha','Alabarda','Azagaia','Funda','Arco','Balestra'];
-const DEC=q=>[['Decoração',(q=='Devoto'?'Uma vez por dia, faz um ritual de 1 hora por nível do feitiço mais alto pedido, na forma que sua divindade aprova, e recebe na mente os feitiços que pedir. Interromper causa Estresse (Desgaste) igual ao nível do feitiço mais alto pedido.':'Exige uma fonte completa e 1 hora ininterrupta de estudo por nível de cada feitiço. Interromper causa Estresse (Desgaste) igual ao nível do feitiço.')+' Cada feitiço ocupa 1 ponto por nível nos Espaços de Feitiço e só pode estar decorado uma vez.'],
- ['Níveis de feitiço','Decora até o 1º nível no nível 1, 2º no nível 2, 3º no nível 4, 4º no nível 6, 5º no nível 8'+(q=='Arcanista'?', 6º no nível 10.':'.')],
- ['Conjuração','Conjura feitiços decorados ao cumprir os requisitos de cada um. Leva 10 segundos por nível do feitiço.']];
+const DEC=q=>[['Decoração',(q=='Clérigo'?'Uma vez por dia, faz um ritual de 1 hora por nível do feitiço mais alto pedido, na forma que sua divindade aprova, e recebe na mente os feitiços que pedir.':'Exige uma fonte completa e 1 hora ininterrupta de estudo por nível de cada feitiço.')+` Interromper causa um revés severo na mente do ${q}.`],
+ ['Conjuração',`Conjura feitiços decorados ao cumprir os requisitos de cada um. Leva ${q=='Clérigo'?'em torno de ':''}10 segundos por nível do feitiço.`]];
+/** As chaves (lutador, devoto, arcanista) são as das fichas salvas e não mudam com o nome da classe. old: fora da criação, só nas fichas que já a têm.
+ * es: espaços de feitiço em cada nível de classe, um algarismo por nível de feitiço. la: chances de Ladinagem em 1d6. */
 const CL={
-lutador:{n:'Lutador',d:'Preparado para o combate físico e direto, com mais vida e mais habilidade para acertar os inimigos do que as outras classes.',
+lutador:{n:'Guerreiro',d:'Preparado para o combate físico e direto, com mais vida e mais habilidade para acertar os inimigos do que as outras classes.',
  xp:[0,3000,6000,12000,24000,48000,96000,192000,384000,768000],pv:[3,4,5,6,7,8,9,10,11,12],ac:[0,1,2,3,4,5,6,7,8,9],dp:[1,1,1,1,2,2,2,3,3,3],
  sv:rp(['12,13,14,15,16',2],['11,12,13,14,15',1],['10,11,12,13,14',1],['9,10,11,12,13',1],['8,9,10,9,12',1],['7,8,9,8,11',1],['6,7,8,7,10',1],['5,6,7,6,9',1],['4,5,6,5,8',1]),
- pc:[300,500,700,1400],pa:null,pr:null,pe:null,
+ pa:null,pr:null,pe:null,
  hab:[['Aprendizado de Combate','Aprende habilidades relacionadas diretamente ao combate de forma mais rápida, geralmente na metade do tempo.']]},
-andarilho:{n:'Andarilho',d:'Classe generalista, com a capacidade de aprender certas habilidades bem mais rápido do que os outros.',
+andarilho:{old:1,n:'Andarilho',d:'Classe generalista, com a capacidade de aprender certas habilidades bem mais rápido do que os outros.',
  xp:[0,2500,5000,10000,20000,40000,80000,160000,320000,640000],pv:[2,3,4,5,6,6,7,8,9,10],ac:[0,0,1,1,2,2,3,4,5,6],dp:[1,1,1,1,1,1,1,2,2,2],
  sv:rp(['12,13,14,15,16',3],['11,12,13,14,15',4],['10,11,12,13,14',2],['8,9,10,11,12',1]),
- pc:[400,600,800,1600],pa:['Adaga','Machado de mão','Espada','Lança','Cajado','Azagaia','Funda','Arco'],pr:['Colete de couro','Gambeson'],pe:['Escudo'],
+ pa:['Adaga','Machado de mão','Espada','Lança','Cajado','Azagaia','Funda','Arco'],pr:['Colete de couro','Gambeson'],pe:['Escudo'],
  hab:[['Aprendizado Acelerado','Aprende sobre ofícios (marcenaria, ferraria etc.) e saberes (línguas, avaliação etc.) mais rápido que o normal, geralmente na metade do tempo.'],
-  ['Intuição sobre Feras','Entende as ações e reações de feras não mágicas e sabe quando agem fora do padrão da espécie.'],
-  ['Acostumado com Viagens','Sem esforço físico nos últimos 7 dias e descansando num local confortável, começa a excursão com −4 na mecânica de Desgaste.']]},
+  ['Intuição sobre Feras','Entende as ações e reações de feras não mágicas e sabe quando agem fora do padrão da espécie.']]},
 ladino:{n:'Ladino',d:'Aprendeu cedo a sobreviver sozinho, tendo que furtar, enganar e se esconder em diversas situações.',
- xp:[0,2250,4500,9000,18000,36000,72000,144000,288000,576000],pv:[2,3,4,5,6,6,7,8,9,10],ac:[0,0,1,1,2,2,3,4,5,6],la:[0,1,2,3,4,5,6,7,8,9],dp:[1,1,1,1,1,1,1,2,2,2],
+ xp:[0,2250,4500,9000,18000,36000,72000,144000,288000,576000],pv:[2,3,4,5,6,6,7,8,9,10],ac:[0,0,1,1,2,2,3,4,5,6],la:[2,2,2,3,3,3,4,4,4,5],dp:[1,1,1,1,1,1,1,2,2,2],
  sv:rp(['13,14,13,16,15',3],['12,13,11,14,13',3],['10,11,9,12,10',3],['8,9,7,10,8',1]),
- pc:[200,400,600,1200],pa:['Adaga','Machado de mão','Espada','Azagaia','Funda','Balestra'],pr:['Colete de couro','Gambeson'],pe:[],
- hab:[['Ladinagem','Usa o modificador de ladinagem da tabela nos testes de ladinagem: escalar, desativar armadilhas, se esconder, se mover em silêncio, abrir fechaduras, roubar bolsos etc.'],['Ataque Surpresa','Acerta com garantia alvos desprevenidos, que não tenham ciência do Ladino.'],
+ pa:['Adaga','Machado de mão','Espada','Azagaia','Funda','Balestra'],pr:['Colete de couro','Gambeson'],pe:[],
+ hab:[['Ladinagem','Usa o valor da tabela em testes que envolvam ladinagem. 2:6 são 2 chances em 6.'],['Ataque Surpresa','Acerta com garantia alvos desprevenidos, que não tenham ciência do Ladino. Acertar locais muito específicos e difíceis ainda pode precisar de teste.'],
   ['Ouvido Treinado','Distingue e identifica sons muito melhor do que os outros.'],['Língua dos Ladrões','Combina gírias, gestos e palavras pouco usadas para transmitir mensagens ocultas a outros com a mesma habilidade, num discurso que parece comum.']]},
-devoto:{n:'Devoto',d:'Entrega sua vida a uma divindade, seguindo seus preceitos com o maior zelo possível, e assim adquire feitiços para impor no mundo a vontade de quem segue.',
- xp:[0,3500,7000,14000,28000,56000,112000,224000,448000,896000],pv:[1,2,2,3,3,4,5,6,7,8],ac:[0,0,0,0,1,1,2,2,3,3],edf:[2,3,5,6,7,9,10,11,13,14],mg:'d',ms:5,
+devoto:{n:'Clérigo',d:'Entrega sua vida a uma divindade, seguindo seus preceitos com o maior zelo possível, e assim adquire feitiços para impor no mundo a vontade de quem segue.',
+ xp:[0,3500,7000,14000,28000,56000,112000,224000,448000,896000],pv:[2,3,4,5,6,6,7,8,9,10],ac:[0,0,1,1,2,2,3,4,5,6],es:'1 2 21 221 3221 3322 33321 43332 44333 44443'.split(' '),mg:'d',ms:5,
  sv:rp(['11,12,14,16,15',3],['9,10,12,14,12',3],['6,7,9,11,9',3],['3,5,7,8,7',1]),
- pc:[100,300,500,1000],pa:['Cajado','Funda','Adaga'],pr:['Colete de couro'],pe:[],
- hab:[...DEC('Devoto'),['Língua Antiga','Reconhece quando alguém fala o idioma dos feitiços. Imita a pronúncia para conjurar, sem saber o significado.'],
+ pa:['Cajado','Funda','Adaga'],pr:['Colete de couro'],pe:[],
+ hab:[...DEC('Clérigo'),['Língua Antiga','Reconhece quando alguém fala o idioma dos feitiços. Imita a pronúncia para conjurar, sem saber o significado.'],
   ['Novos Feitiços Divinos','Durante o ritual, pode oferecer tarefas e promessas à divindade em troca de feitiços fora da lista do sistema. Ela pode ou não responder.'],
-  ['Feitiço Representante','Recebe um feitiço ligado ao alinhamento de sua divindade, que não ocupa Espaços de Feitiço. É decorado durante o ritual e volta à mente do Devoto 1 hora após ser conjurado. A cada ritual, pode voltar um número de vezes igual à metade do nível do Devoto, arredondada para baixo.']]},
-arcanista:{n:'Arcanista',d:'Aprendeu sobre a magia do mundo e a manipula por meio de feitiços aprendidos e decorados a partir de livros e pesquisas profundas.',
- xp:[0,4000,8000,16000,32000,64000,128000,256000,512000,1024000],pv:[1,2,2,3,3,4,4,5,5,6],ac:[0,0,0,0,1,1,2,2,3,3],edf:[4,6,7,9,10,12,13,15,16,18],mg:'a',ms:6,
+  ['Feitiço Representante','Recebe um feitiço ligado ao alinhamento de sua divindade, que não ocupa Espaços de Feitiço. É decorado durante o ritual e volta à mente do Clérigo 1 hora após ser conjurado. A cada ritual, pode voltar um número de vezes igual à metade do nível do Clérigo, arredondada para baixo.']]},
+arcanista:{n:'Mago',d:'Aprendeu sobre a magia do mundo e a manipula por meio de feitiços aprendidos e decorados a partir de livros e pesquisas profundas.',
+ xp:[0,4000,8000,16000,32000,64000,128000,256000,512000,1024000],pv:[1,2,2,3,3,4,5,6,7,8],ac:[0,0,0,0,1,1,2,2,3,3],es:'2 3 32 332 4332 4433 44432 544432 554443 555544'.split(' '),mg:'a',ms:6,
  sv:rp(['13,14,13,16,15',4],['11,12,11,14,12',3],['8,9,8,11,8',3]),
- pc:[100,300,500,1000],pa:['Cajado','Funda','Adaga'],pr:['Colete de couro'],pe:[],
- hab:[...DEC('Arcanista'),['Língua Antiga','Conhece parte da escrita e da pronúncia do idioma dos feitiços. Reconhece a língua, mas precisa de tempo e estudo para decifrar o significado.'],
-  ['Sono Reduzido','Precisa de 4 horas de sono por dia para não aumentar o Desgaste.'],
+ pa:['Cajado','Funda','Adaga'],pr:['Colete de couro'],pe:[],
+ hab:[...DEC('Mago'),['Língua Antiga','Conhece parte da escrita e da pronúncia do idioma dos feitiços. Reconhece a língua, mas precisa de tempo e estudo para decifrar o significado.'],
+  ['Sono Reduzido','Precisa de 4 horas de sono por dia.'],
   ['Cópia de Feitiços','Copia feitiços de uma fonte completa para um grimório ou pergaminho. Custa 7 dias e 100 moedas de ouro por nível do feitiço.'],
   ['Pesquisa Arcana','Cria novos feitiços por experimentação. O custo padrão é de 14 dias e 200 moedas de ouro por nível do feitiço.'],
   ['Conhecimento Profundo','Após 10 dias de estudo por nível de um feitiço, entende seus princípios ocultos. Ao conjurá-lo, pode inverter ou mover um de seus conceitos.'],
@@ -803,9 +801,6 @@ const KITS={
 lutador:[[['Machado de mão'],['Colete de couro'],[_S],['Pederneira',1,_S],[_T,2,_S],[_R,1,_S]],
  [['Lança'],['Colete de couro'],[_S],['Pederneira',1,_S],[_R,1,_S],['Saco de Dormir',1,_S],[_C],[_A,1,_C]],
  [['Maça'],['Colete de couro'],[_S],[_T,1,_S],[_R,1,_S],[_C],[_A,1,_C]]],
-andarilho:[[['Machado de mão'],[_S],['Pederneira',1,_S],[_T,3,_S],['Corda (50\') [15m]',1,_S],['Cravo de Ferro',2,_S],['Giz (1 peça)',1,_S],['Bandagem',2,_S],[_R,2,_S],[_C],[_A,1,_C]],
- [['Lança'],['Funda'],[_B],['Pedra',10,_B],[_S],['Pederneira',1,_S],[_T,1,_S],['Corda (50\') [15m]',1,_S],['Saco de Dormir',1,_S],[_R,3,_S],['Cantil de Exploração'],[_A,2,'Cantil de Exploração']],
- [['Lança'],['Colete de couro'],[_S],['Pederneira',1,_S],[_T,1,_S],[_R,1,_S],[_C],[_A,1,_C]]],
 ladino:[[['Adaga'],['Bastão de Madeira (10\') [3m]'],[_S],['Pederneira',1,_S],[_T,2,_S],['Vela',2,_S],['Cravo de Ferro',3,_S],['Giz (1 peça)',1,_S],['Bolas de Gude (12)',1,_S],['Bandagem',1,_S],[_R,2,_S],[_C],[_A,1,_C]],
  [['Adaga'],['Funda'],[_B],['Pedra',10,_B],[_S],['Pederneira',1,_S],[_T,1,_S],['Barbante (230\') [70m]',1,_S],['Bandagem',1,_S],['Saco de Dormir',1,_S],[_R,3,_S],[_C],[_A,1,_C]],
  [['Adaga'],['Colete de couro'],[_S],['Pederneira',1,_S],[_T,1,_S],[_R,1,_S],[_C],[_A,1,_C]]],
@@ -815,34 +810,30 @@ devoto:[[['Adaga'],[_S],['Pederneira',1,_S],[_T,2,_S],['Vela',4,_S],['Giz (1 pe�
 arcanista:[[['Adaga'],[_P],['Papel (Folha)',2,_P],[_S],['Pederneira',1,_S],[_T,2,_S],['Vela',4,_S],['Giz (1 peça)',2,_S],['Bandagem',1,_S],[_R,2,_S],[_C],[_A,1,_C]],
  [['Cajado'],[_P],['Papel (Folha)',2,_P],[_S],['Pederneira',1,_S],['Vela',4,_S],['Apito',1,_S],['Bandagem',2,_S],[_R,3,_S],[_C],[_A,1,_C]],
  [['Adaga'],[_S],['Papel (Folha)',1,_S],['Tinta (1 oz. Tinteiro)',1,_S],['Pena de Escrita',1,_S],['Pederneira',1,_S],['Vela',2,_S],[_R,1,_S],[_C],[_A,1,_C]]]};
-/** Itens que a classe recebe em qualquer opção, fora do orçamento. Os 2 pergaminhos do Arcanista entram em newSheet(). */
+/** Itens que a classe recebe em qualquer opção, fora do orçamento. Os 2 pergaminhos do Mago entram em newSheet(). */
 const KITC={devoto:[['Símbolo Sagrado',1,null,{f:1,d:'Item de classe, fora do orçamento. Necessário para o Feitiço Representante.'}]]};
 
-// Lista de Feitiços do Notion em 22/12/2026: nome, domínio e página de cada um, por nível.
+// Lista de Feitiços do Notion em 24/12/2026: nome, domínio (Comunhão tem os três) e página de cada um, por nível.
 const SPR={a:[
-'Apagar|A|9a12a2a3270128dff8f415~Consertar|A|5972ca80a9017eeb0f78b1~Controlar Chamas|A|5d6362b7218155bb8e985a~Peso Reduzido|A|3af2b7acd9816c6864daad~Tranca Mágica|A|96e30dbe9e01e392b92420~Chama de Palma|C|57a32c87588190189d7b03~Dardo de Sal|C|2392d0976501b8b91a68e6~Fio de Aranha|C|5a621681a681c55239ba5a~Fumaça Densa|C|24f335af46013ae84a2b3d~Punhado de Água Limpa|C|2c0350b4a381e58025fa9f~Ler Magias|P|a72346aae4017cee40c06b~Ouvido Atento|P|c8a3108b2e01e01fe55c8b~Sinal Marcado|P|20b241b18901bfef9eb142~Ventriloquismo|P|b95320a0e201e247f7af2e',
-'Arrombar|A|68d35bb1f801c1cd5a50a6~Fechadura Arcana|A|81830982e8012373e6ff58~Pele Endurecida|A|f4726ba1b801edaf8c2cb9~Salto Longo|A|1ca25eb4b6015105b07aa9~Disco Flutuante|C|6043b2b8200164444bbaa6~Enxame de Mosquitos|C|4232019db481d6f23aa702~Luz Imbuída|C|f04246977f016c178ddcf8~Mão Invisível|C|30a390aa2f8160d2ebed83~Detectar Invisibilidade|P|f9132a89ec8168f7b409d7~Detectar Magia|P|dc8314bbdb01a7fb39c867~Ler Idiomas|P|0c4215916801f60e4a9a06~Sussurro Distante|P|d243b5b2e901708d3409f5~Ver Intenção|P|3632c2bad4812d7a0cc112',
-'Acelerar|A|8ac35bb76801a8b9733e8f~Imobilizar Pessoa|A|594342a9bb0187d7ddd9a0~Levitar|A|11b246a61681ae1617c462~Sono|A|8292599a91014074fcfc48~Teia|A|17d39fa1640104eac40382~Convocar Pequeno Espectral|C|7ff2d4a8ad8133ec807c1c~Corda Firme|C|1573b287020107ef43fb85~Mísseis Mágicos|C|c9b32aa19381831e76461e~Muro de Espinhos|C|1a1312893e01d6c6f979a5~Névoa Sufocante|C|701381876901725125bd9f~Encantar Pessoas|P|9752e69e23017fbe67f460~Ilusão Sonora|P|ac4289b4d80105e3acf6a5~Localizar Objeto|P|c67213862781e1f9ceb44d~Percepção Extra Sensorial|P|aa73bb9f3e01aafff174e6~Visão Noturna|P|5c93b7b51381a54487596d',
-'Barreira de Gelo|A|cc438493ff01fe41a7e920~Metamorfose|A|ec039b8e3f8147fb6b4989~Transformar Objeto|A|43f3a4a6cd018451d70268~Voar|A|156335a814815933e83461~Barreira de Fogo|C|d3d38ba908813a40bab139~Chuva de Estilhaços|C|2f222dabde817e8a234652~Convocar Espectral|C|ebb35abdf3815a2c5949c3~Poço de Comida|C|a0b2629e0901349cbcab29~Apagar Memória|P|71628f957b81ec6bdbd677~Clarividência|P|aeb2cfb2fa81befa77b351~Confusão|P|8262f1abcf018460363c87~Força Fantasmal|P|454329a3d7013598e143c6~Olho Arcano|P|3fe34bb62601c3867d27d8',
-'Enfraquecer Intelecto|A|44b2b3b449814de46fbdd5~Porta Dimensional|A|95a3acbc0e0180500b96e9~Selo Contra Magia|A|848261a4758171786c5551~Telecinese|A|f2a2ad925701b6a8a01383~Transmutar Pedra em Lama|A|3852f29f9f8148d63e5032~Convocar Elemental Menor|C|2632ea81dc810251c2efbf~Muro de Pedra|C|cce20ca0910153716aed91~Nuvem Mortal|C|9c92dd95ca817f2e565a07~Réplica de Objeto|C|af72a493c38180765818ed~Contato Extraplanar|P|5c82d59ff101a288bf9218~Imobilizar Monstros|P|1ea3caa8f1010d3da9e52c~Terreno Ilusório|P|de131c8133011d923a3f7e~Ver o Passado do Lugar|P|9bb30787ba81d21e04b442',
-'Concha Anti-Magia|A|01126786bf015556d38649~Desintegrar|A|45d36f9ad881bf22b143d7~Pedra em Carne|A|fbf39aa525016c419d7af2~Reverter Ferimento|A|b0521a985981d3beb41d34~Tarefa|A|b6125b9b9c81d58b4d8149~Chuva|C|9be2c7becf81bdac78fd92~Convocar Predador Invisível|C|88d204881b0193d43973a2~Criar Criatura Menor|C|7872ecb1990192282df81b~Mover Terra|C|968381b3a401288a28fdbc~Torre de Uma Noite|C|baf246b402015b58972e0f~Clone|P|c8d2aea6228107366fe3a2~Encantar Multidão|P|32e2fb826301211aa2bd6f~Magia da Morte|P|b123519ad481ecbfb2c4dd~Reincarnar|P|76528d9d8c01c92d8d5d0b~Roubar Feitiço|P|266261a78e81394e4d466d'],
+'Proteção Contra o Mal|A|44011baecaed8943666efd~Sono|A|44013e9660de9d29f5f408~Tranca Mágica|A|4401ca8e87d9c42c7dc6b5~Disco Flutuante|C|4401de9e2afec36145dccb~Escudo|C|4401648e90eac54aced7ba~Escuridão|C|4401e3942ce37b4f02ae5d~Luz|C|44012bae78f7f3c70ebcdb~Mísseis Mágicos|C|4401509f46c330aadf3d41~Detectar Magia|P|4401cb96c5e04f35155285~Encantar Pessoa|P|4401ee98a5e32de860ce59~Ler Idiomas|P|4401f58da9ca8355447bc0~Ler Magias|P|4401aa90f8c21b44d183d3~Ventriloquismo|P|4401ff9f18ef57ff091985',
+'Arrombar|A|440187a575ffec1ab82741~Fechadura Arcana|A|440163bef8e42ca27e2f67~Invisibilidade|A|4401f3a4cfc0e615d5fff9~Levitar|A|44019e9b4fdcdba360a06e~Teia|A|440188a5f9c93a8b6defd1~Escuridão Contínua|C|4401f9a07ccc0c125bf913~Luz Contínua|C|44017eacfde37d575b150e~Detectar Invisibilidade|P|44011cb194dc6ee6b1d38b~Detectar o Mal|P|44017eb799f7934e880a55~Força Fantasmal|P|4401d088a5ed0bfc9db8c8~Localizar Objeto|P|4401e6a804c82a99d77c71~Percepção Extra Sensorial|P|44012ebbe0c9c448b60df1~Reflexos|P|44011bab02dd56a02ad114',
+'Acelerar|A|440121936fc4eb0a717937~Dissipar Magia|A|44017c987de0121b682aa4~Imobilizar Pessoa|A|44011ea666d41979754c4a~Invisibilidade 3 m|A|4401fdba4fdc628bfa29e3~Proteção Contra o Mal 3 m|A|44013f98c8f889e2d6f117~Proteção Contra Projéteis Normais|A|4401f8b767f60b93afe7c4~Respirar na Água|A|4401c9b62fc679df613179~Voar|A|440165a8f2e927f12a4dc9~Bola de Fogo|C|44015d97fcdcf6cbaa5fc9~Relâmpago|C|4401d2b6e2f9efb1c09d82~Clarividência|P|4401cf9ba0cec04d95bad9~Infravisão|P|4401889acdcdedd47ad9e2',
+'Amaldiçoar|A|4401209994c4c9ec7542fb~Barreira de Gelo|A|44011f9d97cc02456c6487~Crescimento de Plantas|A|44014e957fee854df09a61~Metamorfosear Outros|A|4401a9906ddec19b132cf3~Metamorfosear-se|A|44014f81fee664a135ccb9~Porta Dimensional|A|440182be29ea4d943b9e8b~Remover Maldição|A|440149836df7df076d551d~Barreira de Fogo|C|440150956dd630178ebc93~Confusão|P|4401a0a250ecefc99210ee~Encantar Monstros|P|4401c690e1c9e5f7069994~Metamorfose em Massa|P|44016692b5dbdfe3411afb~Olho Arcano|P|4401c9a8f3dc8cf258bf64~Terreno Ilusório|P|440171a907e557682b9db9',
+'Animar os Mortos|A|44019093eafce3b0de6ac8~Criar Passagem|A|44019f84abeec488264eda~Enfraquecer Intelecto|A|44013289fedf850232790d~Recipiente Arcano|A|4401b7a198e1b095c8895c~Telecinese|A|4401df9ef0c8dbceeab6b7~Teleporte|A|44019d87fbca851b774dee~Transmutar Lama em Pedra|A|440113a568df761eb67563~Transmutar Pedra em Lama|A|44014f98c2f2378a3eff94~Convocar Elemental|C|440106bd3cf52d280633ba~Muro de Pedra|C|440122b275e0a954bd70e7~Nuvem Mortal|C|44018eb874ef68247cf006~Contato Extraplanar|P|4401a2b179cdb353edc45d~Imobilizar Monstros|P|4401ecb8cbf8a1dc8fd6ab',
+'Abrir Águas|A|4401eb94a9f1a5a7ca2829~Baixar Águas|A|44018891f0eff7002c120f~Carne em Pedra|A|4401ddb311d36f2574b9d0~Concha Antimagia|A|44013b8b52eaa207289eee~Controlar o Clima|A|4401d587e9df2330c157f1~Desintegrar|A|44012281ddf809757d1abd~Pedra em Carne|A|44018fa9f0c5af8a59dade~Remover Tarefa|A|4401ab8f0de074b8ef06b0~Tarefa|A|4401648123fac4f50c5e99~Convocar Predador Invisível|C|44015c9e4af370017e1aa1~Mover Terra|C|4401e7b82ae7a66a834718~Magia da Morte|P|4401f7b330d16165f8ccbf~Projetar Imagem|P|4401bdbbcfe97bb3946fdd~Reencarnação|P|4401eaa358c6c4b2d1cb7d'],
 d:[
-'Curar Condição Menor|O|bcd3809008819cc2a49d5f~Curar Ferimentos Leves|O|e65213a08401b9406a875b~Detectar Falsidade|O|f3d3d29369819017a58f79~Purificar|O|cbd3eea73c81c78b8a84aa~Remover Medo|O|6ba35ca95701524d649ffe~Selo Menor|O|16f3d4a3dc015a900f1ee0~Conhecer o Desejo|N|6673159855014df4406e86~Detectar Magia|N|7ac373b657818e73977ba9~Emprestar Habilidade|N|3e53d29f2401b3b4958d76~Falar com Animais|N|ca735783420172fbcc8ee7~Transferir Ferimento|N|4dc3bb8bc2819a8cc61720~Causar Ferimentos Leves|X|d81369bfe38171f635fe34~Escuridão|X|64e220ab85012f4d6236b0~Marca de Sangue|X|d1c319831001c539eb861b~Semear Pânico|X|a0e21dbac30169f931023d',
-'Abençoar|O|d84335a4e881eb5dfd7dbe~Correntes da Lei|O|6352b487410168af79d321~Discernir|O|15a217b36901001d24adc9~Restaurar Objeto|O|40229c836a01f1f71722dc~Sanção do Silêncio|O|5753fa975601e5d1c063c9~Chamado das Feras|N|fea3a2a14c0119cc815d46~Fortalecer Resistência|N|ac52c5afc9010286a4f5b5~Imbuir Arma|N|e1f32f9d01011600146fe2~Transferência Simultânea|N|4fe357a6e38136c41b85b6~Anticoagulante|X|75e38e87a081c1dde9307d~Corromper|X|0b82759d068107b1927821~Discórdia|X|f543ababaf8155e5d86c75~Fala Impura|X|61339fa556812d3b2d2a0d',
-'Localizar|O|991262b210815a3bbb9ef9~Vínculo de Juramento|O|7413aa82d30104611e539a~Crescimento|N|b8b2ddb486015c628c4e83~Forma Emprestada|N|a683cd925901b7dfdcd755~Pacto Menor|N|9d12e1a854819727d5912b~Transformar em Arma|N|e79284924381eb2ece5143~Trocar Semblante|N|a2c2dc82c80167012d1318~Desatar Vínculo|X|42622bb48b8198d2750d1d~Sangue Fervente|X|85b3c4b7cc018575db344d',
-'Círculo de Proscrição|O|c2c3548d098151390f5920~Curar Ferimentos Graves|O|6502beb3e781305ef175be~Sentença|O|9d9363a145019bb0297112~Empréstimo de Anos|N|8392d2ad978158e69c676a~Falar com os Mortos|N|21d332bbb681f4be664983~Fronteira|N|31b3508135817452320358~Redistribuir|N|c2126c824b8187fa6550f6~Carne Instável|X|6302c0ad348198bd6e9112~Causar Ferimentos Graves|X|fcb264bd1a0188d136b538~Convocar Serpentes|X|348269a234818a45edfaef',
-'Comunhão|O|9c7383941501b3aa8176dc~Erguer os Mortos|O|45b325be7e81f618976903~Expurgar|O|0b728c880b81dbddc61b72~Interdição|O|4d6327b1d5810e70479d45~Restaurar a Forma|O|1b4257bdda016406611049~Contrato Selado|N|dd225c9f1d81458b4f93ce~Ouvir o Mundo|N|e8427db6be014a8e538db8~Troca de Vidas|N|ba13148d2e01627edc67fc~Animar os Mortos|X|1342ffa602817d109d3495~Comunhão Profana|X|0cd32089f98116722781e6~Desatar a Carne|X|46f21e94828101e8d1ce62~Praga de Insetos|X|4893ae814b814c2c35eeb3']};
+'Curar Ferimentos Leves|O|440174ba49d2b614303aa5~Detectar o Mal|O|4401e9a424e1ef5cc58f58~Luz|O|440174bc70f820f2a44954~Proteção Contra o Mal|O|440187a1c5ef50dadffdd9~Purificar Comida e Água|O|44014aabfbf6182ee9f5cd~Remover Medo|O|4401f18858fa25f96d7074~Detectar Magia|N|440149ad70e1e7bdb9215b~Resistir ao Frio|N|4401a3bc7ec90e3ebd4613~Causar Ferimentos Leves|X|4401d5a42fef224b731cdc~Causar Medo|X|4401aea505dfa19609b226~Escuridão|X|4401f786a1d5f1c00c771f',
+'Abençoar|O|4401fa9dfef3d718623a30~Encontrar Armadilhas|O|4401bab755c48fcb624bc7~Imobilizar Pessoa|O|4401eaada4fbd176e716fe~Silêncio 4,5 m|O|44010bb962e171fc74ba32~Conhecer Alinhamento|N|440132bb6fc550713b5751~Encantar Serpentes|N|44012a9fbbc1039aeb05c0~Falar com Animais|N|440177b1f3c45c622453b9~Resistir ao Fogo|N|4401599c2bd188c440ce6c~Flagelo|X|44019ab973d62dc7277cfb',
+'Curar Doença|O|4401d38e86db35dd55b2d3~Localizar Objeto|O|440136851ee25fc381649c~Luz Contínua|O|4401ae9000f843becad9f6~Remover Maldição|O|44012598cbf31f2e983a6c~Crescimento Animal|N|440105a5d9c0e91e584351~Encantar Arma|N|4401c3bc21f7d1972b7262~Amaldiçoar|X|4401cc98adfbb889be1d09~Causar Doença|X|4401dd816bd759cebefeb8~Escuridão Contínua|X|4401df97cad343cff9934c',
+'Curar Ferimentos Graves|O|44010a80b4cb2d3fb8ef8e~Neutralizar Veneno|O|4401b29162c604aa3a2705~Proteção Contra o Mal 3 m|O|4401f7bb24eaa229fb796f~Criar Água|N|440143aa07f8753c54c0b8~Falar com Plantas|N|4401258bc1c767dc64de4d~Causar Ferimentos Graves|X|4401ccbbdccc0b531dfbf8~Gravetos em Serpentes|X|44016281bed12a165cf6db',
+'Comunhão|ONX|4401148c65f838bbfc5b7b~Dissipar o Mal|O|4401ad9471fbce0614ad4e~Erguer os Mortos|O|440143ac21f5db1f345679~Missão|O|44013791e3dc76a5a85017~Criar Comida|N|44019797d3e14c797b61fa~Dedo da Morte|X|4401ddb46ac31048c5ce45~Praga de Insetos|X|44016f8ddfd2637a01357c~Remover Missão|X|4401c090b6d224acea8bd2']};
 const DN={A:'Alteração',C:'Criação',P:'Percepção',O:'Ordem',N:'Neutralidade',X:'Caos'},SP={},SPD={},SPU={};
-for(const g in SPR){SPD[g]={};SPU[g]={};SP[g]=SPR[g].map(L=>L.split('~').map(x=>{const [n,d,u]=x.split('|');SPD[g][n]=DN[d];SPU[g][n]=u.slice(0,3)+'3e1615acd8'+u.slice(3);return n}))}
+for(const g in SPR){SPD[g]={};SPU[g]={};SP[g]=SPR[g].map(L=>L.split('~').map(x=>{const [n,d,u]=x.split('|');SPD[g][n]=[...d].map(k=>DN[k]).join(', ');SPU[g][n]=u.slice(0,3)+'3e1615acd8'+u.slice(3);return n}))}
 const spl=(g,n)=>SPU[g][n]?`<a href="https://app.notion.com/p/${SPU[g][n]}" target=_blank rel=noopener>${esc(n)}</a>`:esc(n);
-const DOM={ordem:['Ordem','Expulsar Mortos-Vivos','Alvos: mortos-vivos e criaturas que violam essa ordem, como possuídos, invocações e coisas que não deveriam ter forma.',
- ['<b>A (Expulso):</b> os alvos fogem do Devoto por 1 + nível do Devoto Turnos e não conseguem se aproximar nesse período.','<b>S (Destruído):</b> os alvos se desfazem instantaneamente.']],
-neutro:['Neutralidade','Impor a Balança','As hostilidades param enquanto se discute o preço para um acordo. Alvos: criaturas inteligentes, capazes de entender uma troca e a sua língua.',
- ['<b>A (Trégua):</b> o acordo é uma troca equivalente de bens e favores, que beneficia os dois lados e forma uma trégua temporária. Mentiras são reveladas durante o acordo.','<b>S (Pacto):</b> igual à Trégua, e o acordo vincula magicamente os dois lados. O grupo que o descumprir sofre a ira da divindade.','<b>Preço:</b> a negociação dura no máximo 1 Turno. Sem acordo até lá, a pausa acaba e as hostilidades podem voltar. Se alguém do seu grupo atacar durante a trégua, o feitiço termina e você perde todos os feitiços recebidos da divindade, o que prejudica sua relação com ela.']],
-caos:['Caos','Desatar a Ruína','Você aponta e desfaz o que mantém as coisas unidas: correias arrebentam, a disciplina some, o que estava selado se abre. Alvos: objetos, criaturas e magia na área que dependem de estrutura para existir, como tropas disciplinadas, guardas leais, criaturas vinculadas por juramento ou comando, construtos, máquinas, selos e fechaduras. Não afeta criaturas Caóticas.',
- ['<b>A (Ruína):</b> selos e fechaduras não mágicos quebram automaticamente. Contra criaturas, role 1d6. 1 e 2: metade das criaturas se volta contra as outras. 3 e 4: as criaturas fogem de você por 1d6 Turnos. 5 e 6: o equipamento principal não mágico de cada criatura se desfaz.','<b>S (Desfeito):</b> as criaturas se despedaçam. Vínculos mágicos em criaturas e objetos se rompem.','<b>Falha:</b> sempre que o feitiço falhar, há 3 em 6 de chance de quebrar um objeto não mágico para cada membro do seu grupo.']]};
+/** Domínios divinos: nome e alvos do Feitiço Representante. */
+const DOM={ordem:['Ordem','mortos-vivos'],neutro:['Neutralidade','humanoides'],caos:['Caos','animais']};
 /** Linha da tabela do Feitiço Representante: rolagem mínima em 2d6 contra o PV do alvo (1 a 9+). */
-const repRow=lv=>Array.from({length:9},(_,j)=>{const d=j+1-Math.min(lv,9);return d>2?'—':d>=0?String(7+2*d):d>=-2?'A':'S'});
+const repRow=lv=>Array.from({length:9},(_,j)=>{const d=j+1-Math.min(lv,9);return d>2?'—':d>=0?String(7+2*d):d>=-2?'E':'D'});
 
 // Catálogo do comércio: [nome, tipo, preço (cc), peso (c), descrição, extras]
 const TY={$:'Moeda',a:'Arma',r:'Proteção',c:'Contêiner',e:'Equipamento',l:'Iluminação',m:'Munição',f:'Alimento',n:'Animal'};
@@ -857,7 +848,7 @@ const CATR=[
 ['Flecha','m',5,1,'Guardada em aljava'],['Virote','m',10,1,'Guardado em estojo'],['Pedra','m',1,2,'Guardada em algibeira'],
 ['Colete de couro','r',100,60,'CA 11. Cobre tronco',{ca:11}],['Gambeson','r',300,100,'CA 12. Cobre tronco e braços',{ca:12}],
 ['Cota de malha','r',800,300,'CA 14. Cobre tronco, braços e pernas até o joelho. Gambeson incluso',{ca:14}],['Meia-placa','r',1000,400,'CA 16. Cobre tronco, braços e pernas até o joelho. Gambeson incluso',{ca:16}],
-['Escudo','r',100,100,'CA +1. Ocupa uma mão',{sh:1}],['Escudo torre','r',200,200,'CA +2. Ocupa uma mão',{sh:2}],
+['Escudo','r',100,100,'CA +1. Ocupa uma mão',{sh:1}],['Escudo torre','r',300,250,'CA +2. Ocupa uma mão',{sh:2}],
 ['Elmo aberto','r',100,50,'Cobre cabeça'],['Elmo fechado (viseira)','r',250,70,'Cobre cabeça e rosto. Sem visão periférica'],['Gorjal','r',80,20,'Cobre pescoço e ombros'],
 ['Manoplas','r',150,30,'Cobre mãos. Sem movimentos finos com as mãos'],['Braçadeiras','r',100,30,'Cobre braços'],['Grevas','r',120,40,'Cobre pernas'],['Proteção de botas','r',150,30,'Cobre pés. Penalidades na furtividade'],
 ['Alforge','c',80,20,'Espaço para 600 c',{cap:600}],['Aljava','c',100,10,'Espaço para 20 flechas ou virotes',{cap:20}],['Balde','c',10,10,'200 c de capacidade',{cap:200}],
@@ -912,7 +903,7 @@ function tree(r){const o=[],go=(p,d,path)=>kids(p).filter(isC).forEach(x=>{o.pus
 
 /** Normaliza um feitiço decorado ou escrito num item. O nível salvo vale: a lista do Notion muda, e o feitiço já decorado ou escrito continua como estava. */
 const feN=(f,g0='a')=>{const g=f.g=='a'||f.g=='d'?f.g:g0,n=String(f.n);return {n,g,l:Math.min(6,Math.max(1,Math.floor(num(f.l))||SP[g].findIndex(L=>L.includes(n))+1||1))}};
-/** Feitiço indicado pelo nome de um pergaminho ("Pergaminho: Sono", "Pergaminho de Sono"), ou null. Os dois do Arcanista criados antes do campo fe têm o nível na descrição. */
+/** Feitiço indicado pelo nome de um pergaminho ("Pergaminho: Sono", "Pergaminho de Sono"), ou null. Os dois do Mago criados antes do campo fe têm o nível na descrição. */
 function feNome(n,d=''){const t=n.match(/^pergaminhos?\b[\s:–-]*(?:(?:de|do|da|com)\s+)?(.+)$/i)?.[1];if(!t)return null;const k=/^Feitiço arcano de 1º nível/.test(d);
  for(const g of k?'a':'ad')for(const [j,L] of SP[g].entries()){const m=L.find(x=>nrm(x)==nrm(t));if(m)return {n:m,g,l:k?1:j+1}}
  return k?{n:t,g:'a',l:1}:null}
@@ -924,12 +915,14 @@ function fi(x){const N=(v,d=0)=>Number.isFinite(+v)&&v!==''&&v!=null?+v:d,o={i:c
  if(!isC(o)){const f=Array.isArray(x.fe)?x.fe.filter(f=>f&&f.n).map(f=>feN(f)):[feNome(o.n,o.d)].filter(Boolean);if(f.length||x.fe)o.fe=f}
  // sem b (item novo ou ficha antiga), o nome do comércio vira o tipo-base. b vazio é escolha do jogador e fica
  const b=x.b??(BASE.includes(o.n)?o.n:null);if(b!=null)o.b=String(b);return o}
+/** Espaços por nível (1º a 6º) da magia ligada em Opções. A ficha antiga tinha um total de pontos (ef), em que cada feitiço gastava o próprio nível, e um nível máximo (ml): vira quantos feitiços de cada nível cabiam no total. */
+const mxEs=x=>[1,2,3,4,5,6].map(l=>Math.max(0,Math.floor(Array.isArray(x?.es)?num(x.es[l-1]):l>num(x?.ml??1)?0:num(x?.ef??1)/l)));
 /** Valida uma ficha carregada de arquivo ou do navegador. @returns {object|null} */
 function fix(o){if(!o||typeof o!='object'||!CL[o.cl])return null;const T=v=>String(v??''),N=v=>Number.isFinite(+v)?+v:0;
- const s={v:1,id:cleanId(o.id)||uid(),ts:N(o.ts),bk:N(o.bk),no:T(o.no),jo:T(o.jo),cl:o.cl,xp:Math.max(0,N(o.xp)),pv:N(o.pv),at:{},li:T(o.li??o.la),se:T(o.se),dg:[0,1,2].map(k=>Math.max(0,N(o.dg?.[k]))),cab:N(o.cab),
+ const s={v:1,id:cleanId(o.id)||uid(),ts:N(o.ts),bk:N(o.bk),no:T(o.no),jo:T(o.jo),cl:o.cl,xp:Math.max(0,N(o.xp)),pv:N(o.pv),at:{},li:T(o.li??o.la),se:T(o.se),cab:N(o.cab),
   fe:(Array.isArray(o.fe)?o.fe:[]).filter(f=>f&&f.n).map(f=>feN(f,CL[o.cl].mg||'a')),
   sx:(Array.isArray(o.sx)?o.sx:[]).filter(f=>f&&f.n).map(f=>{const g=f.g=='d'?'d':'a';return {n:T(f.n),g,l:Math.min(SP[g].length,Math.max(1,N(f.l)||1))}}),
-  mx:{on:!!o.mx?.on,a:o.mx?!!o.mx.a:true,d:!!o.mx?.d,ef:Math.max(0,N(o.mx?.ef??1)),ml:Math.min(6,Math.max(1,N(o.mx?.ml??1)))},fo:T(o.fo),dv:T(o.dv),dt:o.dt=='menor'?'menor':'maior',dm:DOM[o.dm]?o.dm:'ordem',ru:Math.max(0,N(o.ru)),
+  mx:{on:!!o.mx?.on,a:o.mx?!!o.mx.a:true,d:!!o.mx?.d,es:mxEs(o.mx)},fo:T(o.fo),dv:T(o.dv),dt:o.dt=='menor'?'menor':'maior',dm:DOM[o.dm]?o.dm:'ordem',ru:Math.max(0,N(o.ru)),
   it:(Array.isArray(o.it)?o.it:[]).filter(x=>x&&typeof x=='object').map(fi),nt:(Array.isArray(o.nt)?o.nt:[]).map(n=>({t:T(n?.t),b:T(n?.b)}))}; // nt só existe em fichas antigas: ntake() leva para o caderno
  AT.forEach(([k])=>{const v=o.at?.[k];s.at[k]=v===''||v==null?'':Math.min(18,Math.max(0,N(v)))});
  const ok=new Set(s.it.filter(isC).map(x=>x.i));
@@ -961,7 +954,7 @@ function derive(){const c=C(),D={},L=lvl(),i=L-1,m={};AT.forEach(([k])=>m[k]=mod
  const ef={fo:`Corpo a corpo ${sg(m.fo)} · arrombar portas ${dr} em 6`,de:`Ataques à distância ${sg(m.de)}`,co:`CA ${sg(m.co)}`,in:`${D.lg} · ${D.lit}`,sa:`Salvaguardas contra magia ${sg(m.sa)}`,ca:`Reação ${sg(m.ca)} · ${D.cap} capangas · lealdade ${D.loy}`};
  AT.forEach(([k])=>{D['m_'+k]=sg(m[k]);D['e_'+k]=ef[k]});
  D.svm=sg(m.sa);
- D.ac=sg(c.ac[i]);D.cac=sg(c.ac[i]+m.fo);D.dis=sg(c.ac[i]+m.de);D.dp=c.dp?c.dp[i]:'—';D.la=c.la?sg(c.la[i]):'';
+ D.ac=sg(c.ac[i]);D.cac=sg(c.ac[i]+m.fo);D.dis=sg(c.ac[i]+m.de);D.dp=c.dp?c.dp[i]:'—';D.la=c.la?c.la[i]+':6':'';
  // CA pelo que está no corpo
  const body=kids('corpo'),ar=body.filter(x=>x.ca).sort((a,b)=>b.ca-a.ca)[0],sh=body.filter(x=>x.sh).sort((a,b)=>b.sh-a.sh)[0];
  D.ca=(ar?ar.ca:10)+(sh?sh.sh:0)+m.co+num(S.cab);D.cad=[(ar?ar.n:'Sem armadura')+' '+(ar?ar.ca:10),sh&&sh.n+' +'+sh.sh,'CON '+sg(m.co),num(S.cab)&&'ajuste '+sg(num(S.cab))].filter(Boolean).join(' · ');
@@ -972,17 +965,13 @@ function derive(){const c=C(),D={},L=lvl(),i=L-1,m={};AT.forEach(([k])=>m[k]=mod
   D['wa_'+x.i]=[/Corpo a Corpo/.test(d)&&'corpo a corpo '+sg(q(c.ac[i])+q(m.fo)),/Disparo|Arremesso/.test(d)&&'distância '+sg(q(c.ac[i])+q(m.de))+(r?' ('+r[1]+')':''),
    mu&&mu[1].toLowerCase()+'s: '+S.it.filter(y=>y.b==mu[1]&&root(y)=='corpo').reduce((a,y)=>a+y.q,0),!p&&'sem proficiência'].filter(Boolean).join(' · ')});
  D.rar=body.filter(x=>ARMAS.includes(x.b)||x.ca||x.sh).map(x=>x.n).join(', ')||'Nenhuma arma ou armadura';D.rli=S.li.trim().replace(/\s*\n\s*/g,', ')||D.lg;D.rgf=kids('fora').map(x=>x.n+(x.q>1?' ×'+fmt(x.q):'')).join(', ')||'Nada guardado';
- // desgaste
- const g=S.dg.reduce((a,v)=>a+num(v),0),hi=Math.max(...S.dg.map(num)),crit=['Estresse: insanidade','Exaustão: colapso','Privação: morte'].filter((_,k)=>num(S.dg[k])==hi).join(' / ');
- D.dgt=g;D.dge=g<=2?'Sem efeito':g<=4?'−1 em testes de atributos e salvaguardas':g<=6?'−2 em testes de atributos e salvaguardas · classe de movimento −1':g<=8?'−4 em testes de atributos e salvaguardas · classe de movimento −2':'Estado crítico · '+crit;D.rdg=g>2?D.dge:'';
- // salvaguarda é 1d20 ≥ valor, então a penalidade do Desgaste soma ao valor
- const dp=g<3?0:g<5?1:g<7?2:4;c.sv[i].forEach((v,k)=>D['sv'+k]=v+dp);D.svd=dp?`Valores com +${dp} do Desgaste.`:'';
+ c.sv[i].forEach((v,k)=>D['sv'+k]=v);
  // peso
  S.it.forEach(x=>{D['iw_'+x.i]=fmt(eff(x));D['iq_'+x.i]=x.q==1?'':'×'+fmt(x.q);if(isC(x)){D['pv_'+x.i]=kids(x.i).map(y=>y.n+(y.q==1?'':' ×'+fmt(y.q))).join(', ');const l=load(x.i);D['ld_'+x.i]=fmt(l);D['lp_'+x.i]=x.cap?pct(l,x.cap):0;D['lw_'+x.i]=x.cap&&l>x.cap?'Excede a capacidade em '+fmt(l-x.cap)+' c':''}});
- const T=load('corpo'),k=c.pc.findIndex(v=>T<=v),sf=g>=7?2:g>=5?1:0,ke=k<0?4:k+sf;
- D.pt=fmt(T);D.wc=k<0?'—':'ABCD'[k];D.wk=k;D.we=ke>3?'Imóvel':'ABCD'[ke];D.wp=pct(T,c.pc[3]);D.lw_corpo=T>c.pc[3]?'Excede o máximo da classe D em '+fmt(T-c.pc[3])+' c':'';
- D.wn=k<0?'Acima da classe D, não é possível se mover':sf?`Com o Desgaste, a classe de movimento cai para ${D.we}`:`Cabem ${fmt(c.pc[k]-T)} c até ${k<3?'a classe '+'ABCD'[k+1]:'o limite'}`;
- c.pc.forEach((v,j)=>{const a=c.pc[j-1]||0;D['rg'+j]=pct(T-a,v-a);D['wk'+j]=j==k});
+ const T=load('corpo'),k=PC.findIndex(v=>T<=v);
+ D.pt=fmt(T);D.wc=k<0?'—':'ABCD'[k];D.wk=k;D.we=k<0?'Imóvel':'ABCD'[k];D.wp=pct(T,PC[3]);D.lw_corpo=T>PC[3]?'Excede o máximo da classe D em '+fmt(T-PC[3])+' c':'';
+ D.wn=k<0?`Acima de ${fmt(PC[3])} c, não é possível explorar nem viajar`:`Cabem ${fmt(PC[k]-T)} c até ${k<3?'a classe '+'ABCD'[k+1]:'o limite'}`;
+ PC.forEach((v,j)=>{const a=PC[j-1]||0;D['rg'+j]=pct(T-a,v-a);D['wk'+j]=j==k});
  [D.mr,D.mt,D.mh,D.me]=MV[D.we]||['0 m','0 m','—','—'];
  // moedas
  const mc={},ms={};Object.keys(MO).forEach(k=>mc[k]=ms[k]=0);S.it.forEach(x=>{if(x.m)(root(x)=='corpo'?mc:ms)[x.m]+=x.q});
@@ -990,8 +979,9 @@ function derive(){const c=C(),D={},L=lvl(),i=L-1,m={};AT.forEach(([k])=>m[k]=mod
  Object.keys(MO).forEach(k=>{D['mc_'+k]=fmt(mc[k]);D['ms_'+k]=fmt(ms[k])});D.mvc=val(mc);D.mvs=val(ms);
  [D.mct,D.mst]=[mc,ms].map(o=>Object.keys(MO).reverse().filter(k=>o[k]).map(k=>fmt(o[k])+' '+MO[k][0].replace('Ciclo ','')).join(', ')||'nenhuma moeda');
  // magia
- const M=D.M=mgc(L);if(M){D.edf=M.ef;D.edu=S.fe.reduce((a,f)=>a+f.l,0);D.edp=pct(D.edu,D.edf);D.edw=D.edu>D.edf?'Acima do limite de Espaços de Feitiço.':'';
-  D.msl=M.g.map(g=>M.ml[g]+'º'+(M.g.length>1?' '+GN[g]:'')).join(' · ')}
+ const M=D.M=mgc(L);if(M){D.edu=S.fe.length;D.edf=M.es.reduce((a,n)=>a+n,0);D.edp=pct(D.edu,D.edf);const ex=[];
+  for(let l=1;l<7;l++){const n=M.es[l-1]||0,v=livre(M,l);D['eu'+l]=n-v+'/'+n;if(v<0)ex.push(l+'º')}
+  D.edw=ex.length?`Acima dos espaços de feitiço: ${ex.join(', ')} nível.`:'';D.msl=M.g.map(g=>M.ml[g]+'º'+(M.g.length>1?' '+GN[g]:'')).join(' · ')}
  if(S.cl=='devoto'){D.rpu=1+Math.floor(L/2);D.rpa=1+L}
  return D}
 
@@ -1045,14 +1035,14 @@ function home(){const L=Object.values(lsRead()).map(fix).filter(Boolean).sort((a
  <p class=note>O navegador pode apagar estes dados. O Safari apaga após 7 dias sem visitar o site. Exporte as fichas pelo menu Opções as anotações por aqui e os mapas pessoais na aba Mapas.</p></section>`}
 
 /** Régua de carga: uma faixa por classe de peso, na escala do limite de cada uma. */
-const regua=()=>{const P=C().pc;return `<div class=ru style="--rc:${P.map((v,k)=>v-(P[k-1]||0)+'fr').join(' ')}">${P.map((v,k)=>`<div data-on=wk${k}><em>${'ABCD'[k]} <u>${MV['ABCD'[k]][0]}</u></em><i data-p=rg${k}></i><span>${fmt(v)}</span></div>`).join('')}</div>`};
+const regua=()=>{const P=PC;return `<div class=ru style="--rc:${P.map((v,k)=>v-(P[k-1]||0)+'fr').join(' ')}">${P.map((v,k)=>`<div data-on=wk${k}><em>${'ABCD'[k]} <u>${MV['ABCD'[k]][0]}</u></em><i data-p=rg${k}></i><span>${fmt(v)}</span></div>`).join('')}</div>`};
 const MVN=[['Rodada','mr'],['Turno','mt'],['Hex','mh'],['Encontro','me']];
 function pers(D){const c=C(),W=kids('corpo').filter(x=>ARMAS.includes(x.b)),tl=(n,k,h='')=>`<div><span class=lb>${n}</span><span class=big>${O(k)}</span>${h}</div>`;
  // PV, ajuste de CA e + XP sem inputmode=numeric: o teclado numérico do iOS não tem sinal de menos
  return `<div class=id>
 <label class="f w2"><span class=lb>Nome</span>${inp('no',S.no,'aria-label=Nome')}</label>
 <label class=f><span class=lb>Jogador(a)</span>${inp('jo',S.jo)}</label>
-<label class=f><span class=lb>Classe</span><select data-k=cl data-re>${opts(Object.entries(CL).map(([k,v])=>[k,v.n]),S.cl)}</select></label>
+<label class=f><span class=lb>Classe</span><select data-k=cl data-re>${opts(Object.entries(CL).filter(([k,v])=>!v.old||k==S.cl).map(([k,v])=>[k,v.n]),S.cl)}</select></label>
 <div class="f nl"><span class=lb>Nível</span><span class=big>${O('lv')}</span></div>
 <div class="f w2"><span class=lb>Experiência, ${O('nx')}</span><div class=xp>${inp('xp',S.xp,'type=number min=0 inputmode=numeric class=num aria-label=Experiência')}<input type=number data-ax class=num placeholder="+ XP" aria-label="Somar XP" title="Soma ao total. Use negativo para corrigir."></div><div class=bar data-p=xpp style="margin-top:5px"></div></div>
 </div>
@@ -1067,16 +1057,14 @@ ${bl('fid','Idiomas',`<p class=rt data-o=rli></p>`,`<p class=mut>${O('lg')}. ${O
 </div>
 <div class=col>
 ${bl('fsv','Salvaguardas',`<div class=rs>${SV.map(([a,n],k)=>`<span title="${n}"><small>${a}</small><b>${O('sv'+k)}</b></span>`).join('')}</div>`,`${SV.map(([a,n,d],k)=>`<div class=kr><span>${n} (${a})<small>${d}</small></span><span class=big>${O('sv'+k)}</span></div>`).join('')}
-<p class=warn data-o=svd></p><p class=note>Contra efeitos de origem mágica, some o modificador de SAB: ${O('svm')}.</p>`,'<small class=sa>1d20 igual ou maior</small>')}
+<p class=note>Contra efeitos de origem mágica, some o modificador de SAB: ${O('svm')}.</p>`,'<small class=sa>1d20 igual ou maior</small>')}
 ${bl('far','Armas e armadura no corpo',`<p class=rt data-o=rar></p><p class=warn data-o=npf></p>`,`${W.map(x=>`<div class=kr><span>${esc(x.n)}</span><small data-o="wa_${x.i}"></small></div>`).join('')}
 <div class=kr><span>Classe de armadura<small>${O('cad')}</small></span><b>${O('ca')}</b></div>
 <label class=kr><span>Ajuste de CA<small>itens mágicos etc.</small></span>${inp('cab',S.cab||'','type=number class=num style="width:5rem;flex:none"')}</label><p class=warn data-o=npf></p>`)}
 </div>
 <div class=col>
-${bl('fdg','Desgaste','<p class=note style=margin:0 data-o=rdg></p>',`<div class=dg>${['Estresse','Exaustão','Privação'].map((n,k)=>`<label class=f><span class=lb>${n}</span>${inp('dg.'+k,S.dg[k],'type=number min=0 inputmode=numeric')}</label>`).join('')}</div>
-<p class=note>${O('dge')}</p>${S.cl=='andarilho'?'<p class=note>Acostumado com Viagens: pode começar a excursão com −4 no Desgaste.</p>':''}`,`<span class=big style="margin-left:auto;color:var(--ac)">${O('dgt')}</span>`)}
 ${bl('fmv','Movimento','',`${MVN.map(([n,k])=>`<div class=kr><span>${n}</span>${O(k)}</div>`).join('')}
-<p class=note>${O('wn')}</p><p class=note>Correr: 3× a Rodada por até 12 Rodadas (2 min). Depois, 3 Turnos até correr de novo sem desvantagem.</p>`,`<small class=so>${O('mr')}</small><small class=sa>${O('pt')} c</small><span class=big style="color:var(--ac)">${O('we')}</span>`)}
+<p class=note>${O('wn')}</p>`,`<small class=so>${O('mr')}</small><small class=sa>${O('pt')} c</small><span class=big style="color:var(--ac)">${O('we')}</span>`)}
 </div></div>`}
 
 /** Locais possíveis: Corpo e cada contêiner, com o caminho até ele. */
@@ -1115,11 +1103,13 @@ ${bl('fmo','Moedas','',`<div class=kr><span>Com você<small>${O('mct')}</small><
 const GN={a:'arcano',d:'divino'};
 /** Lista de feitiços g (a ou d) por nível, com os criados nesta ficha no fim de cada nível. */
 const lst=g=>SP[g].map((L,j)=>[...L,...S.sx.filter(x=>x.g==g&&x.l==j+1&&!SPD[g][x.n]).map(x=>x.n)]); // o criado que entrou na lista do Notion aparece uma vez só
-/** Magia da ficha. Arcanista e Devoto seguem a tabela. As outras classes usam o que o jogador definiu (S.mx) depois de ligar a aba em Opções. */
-function mgc(L){const c=C(),x=S.mx;
- if(c.mg)return {g:[c.mg],ef:c.edf[L-1],ml:{[c.mg]:Math.min(U.filter(u=>L>=u).length,c.ms,S.cl=='devoto'&&S.dt=='menor'?3:9)}};
- if(!x.on)return null;const m=Math.min(6,Math.max(0,Math.floor(num(x.ml))));
- return {g:[...(x.a?['a']:[]),...(x.d?['d']:[])],ef:Math.max(0,num(x.ef)),ml:{a:m,d:Math.min(m,5,S.dt=='menor'?3:9)}}}
+/** Magia da ficha: naturezas (g), espaços por nível (es) e nível máximo de cada natureza (ml). Mago e Clérigo seguem a tabela. As outras classes usam o que o jogador definiu (S.mx) depois de ligar a aba em Opções. */
+function mgc(L){const c=C(),x=S.mx,lim=S.dt=='menor'?3:9;
+ if(c.mg){const es=[...c.es[L-1]].map(Number).slice(0,c.mg=='d'?lim:9);return {g:[c.mg],es,ml:{[c.mg]:es.length}}}
+ if(!x.on)return null;const es=x.es.map(n=>Math.max(0,Math.floor(num(n)))),m=es.findLastIndex(n=>n>0)+1;
+ return {g:[...(x.a?['a']:[]),...(x.d?['d']:[])],es,ml:{a:m,d:Math.min(m,5,lim)}}}
+/** Espaços livres do nível l. Negativo se há feitiços decorados a mais. */
+const livre=(M,l)=>(M.es[l-1]||0)-S.fe.filter(f=>f.l==l).length;
 /** Nível e domínio de um feitiço decorado ou escrito. */
 const fin=f=>`${f.l}º${D2(f)} · ${SPD[f.g][f.n]||(S.sx.some(y=>y.g==f.g&&y.n==f.n)?'criado':'fora da lista atual')}`,D2=f=>S.mx.on&&!C().mg?' '+GN[f.g]:'';
 /** Feitiços escritos nos grimórios e pergaminhos do inventário: decorar, conjurar lendo, anotar e apagar. */
@@ -1129,18 +1119,17 @@ function fontes(D){const M=D.M,G=S.it.filter(isF),R=G.flatMap(x=>(x.fe||[]).map(
 ${G.length?`<form id=anf class="ad mt"><label class=f><span class=lb>Anotar em</span><select name=x>${SB}${G.map(x=>`<option value="${x.i}"${x.i==anc?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label><label class=f><span class=lb>Feitiço</span><select name=s required>${SB}${['a','d'].map(g=>lst(g).map((L,j)=>`<optgroup label="${GN[g]} · ${j+1}º nível">${L.map(n=>`<option value="${g}|${j+1}|${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')).join('')}</select></label><button>Anotar</button></form>`:''}
 <p class=note>Lista o que está escrito nos itens com grimório ou pergaminho no nome. Decorar mantém o texto. Conjurar lendo apaga o texto e não usa Espaços de Feitiço.</p></section>`}
 /** Por que f não pode ser decorado agora. Vazio se pode. */
-const falta=(f,D)=>S.fe.some(y=>y.g==f.g&&y.n==f.n)?'Decorado':!D.M.g.includes(f.g)?'Outra natureza':f.l>D.M.ml[f.g]?'Nível alto':f.l>D.edf-D.edu?'Sem espaço':'';
-function mag(D){const M=D.M,dv=S.cl=='devoto',x=C().mg?null:S.mx,two=M.g.length>1,fr=D.edf-D.edu;
- const av=M.g.map(g=>lst(g).slice(0,M.ml[g]).map((L,j)=>`<optgroup label="${two?GN[g]+' · ':''}${j+1}º nível${j+1>fr?' · sem espaço livre':''}"${j+1>fr?' disabled':''}>${L.filter(n=>!S.fe.some(f=>f.g==g&&f.n==n)).map(n=>`<option value="${g}|${j+1}|${esc(n)}">${esc(n)}${SPD[g][n]?' · '+SPD[g][n]:''}</option>`).join('')}</optgroup>`).join('')).join('');
- const dm=DOM[S.dm],tm={a:'1 hora de estudo por nível de cada feitiço, com a fonte completa. Interromper causa Estresse igual ao nível do feitiço.',d:'Ritual de 1 hora por nível do feitiço mais alto pedido. Interromper causa Estresse igual a esse nível.'};
+const falta=(f,D)=>!D.M.g.includes(f.g)?'Outra natureza':f.l>D.M.ml[f.g]?'Nível alto':livre(D.M,f.l)<1?'Sem espaço':'';
+function mag(D){const M=D.M,dv=S.cl=='devoto',x=C().mg?null:S.mx,two=M.g.length>1;
+ const av=M.g.map(g=>lst(g).slice(0,M.ml[g]).map((L,j)=>{const ch=livre(M,j+1)<1;return `<optgroup label="${two?GN[g]+' · ':''}${j+1}º nível${ch?' · sem espaço livre':''}"${ch?' disabled':''}>${L.map(n=>`<option value="${g}|${j+1}|${esc(n)}">${esc(n)}${SPD[g][n]?' · '+SPD[g][n]:''}</option>`).join('')}</optgroup>`}).join('')).join('');
+ const dm=DOM[S.dm],tm={a:'1 hora de estudo por nível de cada feitiço, com a fonte completa. Interromper perde o progresso e causa um revés severo na mente.',d:'Ritual de 1 hora por nível do feitiço mais alto pedido. Interromper perde o progresso e causa um revés severo na mente.'};
  return `<div class=g><div class=col>${x?`<section class=cd><h2>Magia da ficha</h2><div class=fg>
 <label class=ck><input type=checkbox data-k=mx.a data-re${x.a?' checked':''}> Arcana</label><label class=ck><input type=checkbox data-k=mx.d data-re${x.d?' checked':''}> Divina, concedida por divindade</label>
-<label class=f><span class=lb>Espaços de feitiço</span>${inp('mx.ef',x.ef,'type=number min=0 inputmode=numeric class=num data-re')}</label>
-<label class=f><span class=lb>Nível máximo de feitiço</span>${inp('mx.ml',x.ml,'type=number min=1 max=6 inputmode=numeric class=num data-re')}</label></div>
-<p class=note>Valores definidos pelo jogador. Divindade menor concede até o 3º nível. O Feitiço Representante é exclusivo do Devoto.</p></section>`:''}
+</div><p class="lb mt">Espaços de feitiço por nível</p><div class=a6>${x.es.map((n,j)=>`<label class=f><span class=lb>${j+1}º</span>${inp('mx.es.'+j,n,'type=number min=0 inputmode=numeric data-re')}</label>`).join('')}</div>
+<p class=note>Valores definidos pelo jogador. Divindade menor concede até o 3º nível. O Feitiço Representante é exclusivo do Clérigo.</p></section>`:''}
 ${M.g.length?`<section ${fs('ef')}><h2>${fh('ef','Espaços de feitiço')}<small>nível máximo: ${D.msl}</small></h2>
-<div class=wl><span class=big>${O('edu')}</span><div>de <b>${O('edf')}</b> espaços ocupados<br><span class=mut>Cada feitiço ocupa espaços iguais ao seu nível.</span></div></div><div class="bar mt" data-p=edp data-w=edw></div><p class=warn data-o=edw></p>
-<h3>Decorados</h3>${S.fe.length?`<ul class=fl>${S.fe.map((f,k)=>`<li class=fe data-n="f:${f.g}${esc(f.n)}"><span>${spl(f.g,f.n)}</span><span class=mut>${fin(f)}</span><button class=sm data-a=fc data-v=${k} title="Conjurar consome o feitiço da mente">Conjurar</button><button class=ic data-a=fx data-v=${k} aria-label="Esquecer ${esc(f.n)}">&#10005;</button></li>`).join('')}</ul>`:'<p class=em>Nenhum feitiço decorado.</p>'}
+<div class=wl><span class=big>${O('edu')}</span><div>de <b>${O('edf')}</b> espaços ocupados<br><span class=mut>Cada feitiço ocupa um espaço do próprio nível.</span></div></div><div class="bar mt" data-p=edp data-w=edw></div><div class="rs mt">${[1,2,3,4,5,6].filter(l=>M.es[l-1]||S.fe.some(f=>f.l==l)).map(l=>`<span><small>${l}º</small><b>${O('eu'+l)}</b></span>`).join('')}</div><p class=warn data-o=edw></p>
+<h3>Decorados</h3>${S.fe.length?`<ul class=fl>${S.fe.map((f,k)=>`<li class=fe data-n="f:${f.g}${esc(f.n)}:${S.fe.slice(0,k).filter(y=>y.g==f.g&&y.n==f.n).length}"><span>${spl(f.g,f.n)}</span><span class=mut>${fin(f)}</span><button class=sm data-a=fc data-v=${k} title="Conjurar consome o feitiço da mente">Conjurar</button><button class=ic data-a=fx data-v=${k} aria-label="Esquecer ${esc(f.n)}">&#10005;</button></li>`).join('')}</ul>`:'<p class=em>Nenhum feitiço decorado.</p>'}
 <form id=fef class="ad mt" style="grid-template-columns:1fr auto"><label class=f><span class=lb>${M.g.includes('a')?'Decorar de outra fonte':'Decorar'}</span><select name=s required>${SB}${av}</select></label><button class=pri>Decorar</button></form>
 ${X(`<p class=note>${M.g.map(g=>(two?GN[g][0].toUpperCase()+GN[g].slice(1)+': ':'')+tm[g]).join(' ')} Conjurar leva 10 segundos por nível.</p>`)}</section>`:'<p class=em>Marque Arcana ou Divina para decorar feitiços.</p>'}
 ${fontes(D)}
@@ -1148,89 +1137,42 @@ ${S.cl=='arcanista'?`<section class=cd><h2>Foco de estudo</h2><select data-k=fo>
 <div class=col>${dv||x?.d?`<section class=cd><h2>Divindade</h2><div class=fg><label class=f><span class=lb>Nome</span>${inp('dv',S.dv)}</label>
 <label class=f><span class=lb>Tipo</span><select data-k=dt data-re>${opts([['maior','Maior'],['menor','Menor (até 3º nível)']],S.dt)}</select></label>
 ${dv?`<label class=f><span class=lb>Domínio</span><select data-k=dm data-re>${opts(Object.entries(DOM).map(([k,v])=>[k,v[0]]),S.dm)}</select></label>`:''}</div></section>`:''}
-${dv?`<section ${fs('rp')}><h2>${fh('rp','Feitiço Representante · '+dm[1])}</h2>${X(`<p>${dm[2]}</p>${dm[3].map(t=>`<p class=note>${t}</p>`).join('')}`)}
-<h3>Usos por ritual <small>afeta até ${O('rpa')} criaturas</small></h3><div class=uses>${Array.from({length:D.rpu},(_,k)=>`<input type=checkbox data-a=ru data-v=${k}${k<S.ru?' checked':''} aria-label="Uso ${k+1}">`).join('')}<button class=sm data-a=rr>Novo ritual</button></div>
+${dv?`<section ${fs('rp')}><h2>${fh('rp','Feitiço Representante')}</h2>
+<h3>Usos por ritual <small>afeta até ${O('rpa')} ${dm[1]}</small></h3><div class=uses>${Array.from({length:D.rpu},(_,k)=>`<input type=checkbox data-a=ru data-v=${k}${k<S.ru?' checked':''} aria-label="Uso ${k+1}">`).join('')}<button class=sm data-a=rr>Novo ritual</button></div>
 <p class=note>Vem decorado do ritual e volta à mente 1 hora após ser conjurado, ${D.rpu-1} ${D.rpu==2?'vez':'vezes'} por ritual no seu nível.</p>
 <h3>Rolagem em 2d6 contra o maior PV do grupo alvo</h3><div class=tw><table class=tbl><tr><th>PV do alvo</th>${[1,2,3,4,5,6,7,8,'9+'].map(v=>`<th>${v}</th>`).join('')}</tr><tr class=on><td>Nível ${D.lv}</td>${repRow(D.lv).map(v=>`<td>${v}</td>`).join('')}</tr></table></div>
-${X('<p class=note>Número: mínimo em 2d6 · A: sucesso automático · S: sucesso maior · —: impossível. Exige a pronúncia e o símbolo sagrado.</p>')}</section>`:''}
+${X(`<p class=note>Número: mínimo em 2d6 · E: sucesso automático · D: sucesso maior · —: impossível. Exige a pronúncia e o símbolo sagrado da divindade.</p>
+<p class=note><b>E (Expulso):</b> os alvos fogem do Clérigo por ${O('rpa')} Turnos (1 + nível do Clérigo) e não conseguem se aproximar nesse período.</p><p class=note><b>D (Destruído):</b> os alvos se desfazem instantaneamente.</p>`)}</section>`:''}
 ${M.g.map(g=>`<section class=cd><h2>Lista de feitiços ${g=='a'?'arcanos':'divinos'}</h2>${SP[g].map((L,j)=>{const cs=S.sx.map((y,k)=>[y,k]).filter(([y])=>y.g==g&&y.l==j+1);
- return `<details class=rf ${dk(g+j)}><summary>${j+1}º nível${j<M.ml[g]?'':' <span class=mut>(bloqueado)</span>'}${cs.length?` <span class=mut>· ${cs.length} criado${cs.length>1?'s':''}</span>`:''}</summary><div>${Object.values(DN).map(d=>[d,L.filter(n=>SPD[g][n]==d)]).filter(([,a])=>a.length).map(([d,a])=>`<p class=dm><b class="${d==S.fo&&g=='a'||dv&&d==DOM[S.dm][0]?'on':''}">${d}:</b> ${a.map(n=>spl(g,n)).join(', ')}</p>`).join('')}${cs.length?'<p class=dm><b>Criados:</b>':''}${cs.map(([y,k])=>` <span class=cs data-n="s:${esc(y.g+y.n)}">${esc(y.n)}<button class=ic data-a=sd data-v=${k} aria-label="Excluir ${esc(y.n)}">&#10005;</button></span>`).join('')}</div></details>`}).join('')}
+ return `<details class=rf ${dk(g+j)}><summary>${j+1}º nível${j<M.ml[g]?'':' <span class=mut>(bloqueado)</span>'}${cs.length?` <span class=mut>· ${cs.length} criado${cs.length>1?'s':''}</span>`:''}</summary><div>${Object.values(DN).map(d=>[d,L.filter(n=>SPD[g][n].includes(d))]).filter(([,a])=>a.length).map(([d,a])=>`<p class=dm><b class="${d==S.fo&&g=='a'||dv&&d==DOM[S.dm][0]?'on':''}">${d}:</b> ${a.map(n=>spl(g,n)).join(', ')}</p>`).join('')}${cs.length?'<p class=dm><b>Criados:</b>':''}${cs.map(([y,k])=>` <span class=cs data-n="s:${esc(y.g+y.n)}">${esc(y.n)}<button class=ic data-a=sd data-v=${k} aria-label="Excluir ${esc(y.n)}">&#10005;</button></span>`).join('')}</div></details>`}).join('')}
 <form class="ad sxf mt" data-g=${g} style="grid-template-columns:1fr 5.5rem auto"><label class=f><span class=lb>Novo feitiço</span><input name=n required autocomplete=off placeholder="Nome do feitiço"></label><label class=f><span class=lb>Nível</span><select name=l>${opts(SP[g].map((_,j)=>[j+1,j+1+'º']),1)}</select></label><button>Criar</button></form></section>`).join('')}</div></div>`}
 
-function cls(D){const c=C(),L=D.lv,hd=['Nível','XP','PV','Acerto',...(c.la?['L']:[]),...(c.dp?['DP']:[]),...(c.edf?['EdF']:[]),'M','I','P','E','F'];
- return `<section class=cd><h2>${c.n}</h2><p>${c.d}</p></section>
+function cls(D){const c=C(),L=D.lv,hd=['Nível','XP','PV','Acerto',...(c.la?['L']:[]),...(c.dp?['DP']:[]),'M','I','P','E','F',...(c.es?Array.from({length:c.ms},(_,j)=>j+1+'º'):[])];
+ return `<section class=cd><h2>${c.n}</h2><p>${c.d}</p>${c.old?'<p class=note>Classe fora da criação de personagem. Continua nas fichas que já a têm.</p>':''}</section>
 <div class="g mt"><section class="cd hab"><h2>Habilidades</h2>${c.hab.map(([t,d])=>`<p><b>${t}.</b> ${d}</p>`).join('')}</section>
 <section class=cd><h2>Peso carregado</h2><table class=tbl><tr><th>Classe de peso</th><th>Peso máximo (c)</th><th>Rodada</th><th>Turno</th><th>Hex</th><th>Encontro</th></tr>
-${c.pc.map((v,k)=>`<tr class="${D.wk==k?'on':''}"><td>${'ABCD'[k]}</td><td>${v}</td>${MV['ABCD'[k]].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>
-<p class=note>Acima de D não é possível se mover. Classe S (18 m por Rodada) só a cavalo.</p></section></div>
+${PC.map((v,k)=>`<tr class="${D.wk==k?'on':''}"><td>${'ABCD'[k]}</td><td>${v}</td>${MV['ABCD'[k]].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>
+<p class=note>Acima de ${fmt(PC[3])} c não é possível explorar nem viajar.</p></section></div>
 <section class="cd mt"><h2>Tabela de níveis <small>valores não cumulativos</small></h2><div class=tw><table class=tbl><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr>
-${c.xp.map((x,i)=>`<tr class="${i+1==L?'on':''}"><td>${i+1}</td><td>${x?x.toLocaleString('pt-BR'):'–'}</td><td>${c.pv[i]}</td><td>${c.ac[i]?'+'+c.ac[i]:'–'}</td>${c.la?`<td>${c.la[i]?'+'+c.la[i]:'–'}</td>`:''}${c.dp?`<td>${c.dp[i]}</td>`:''}${c.edf?`<td>${c.edf[i]}</td>`:''}${c.sv[i].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div>
-<p class=note>DP: dano padrão · EdF: espaços de feitiço · L: ladinagem · M: Morte & Veneno · I: Item Mágico · P: Paralisia & Petrificação · E: Esquiva e Reflexo · F: Feitiço.</p></section>
+${c.xp.map((x,i)=>`<tr class="${i+1==L?'on':''}"><td>${i+1}</td><td>${x?x.toLocaleString('pt-BR'):'–'}</td><td>${c.pv[i]}</td><td>${c.ac[i]?'+'+c.ac[i]:'–'}</td>${c.la?`<td>${c.la[i]}:6</td>`:''}${c.dp?`<td>${c.dp[i]}</td>`:''}${c.sv[i].map(v=>`<td>${v}</td>`).join('')}${c.es?Array.from({length:c.ms},(_,j)=>`<td>${c.es[i][j]||'–'}</td>`).join(''):''}</tr>`).join('')}</table></div>
+<p class=note>DP: dano padrão · L: ladinagem · M: Morte & Veneno · I: Item Mágico · P: Paralisia & Petrificação · E: Esquiva e Reflexo · F: Feitiço${c.es?` · 1º a ${c.ms}º: espaços de feitiço de cada nível`:''}.</p></section>
 <section class="cd mt"><h2>Referência rápida</h2>
 <details class=rf ${dk('r')}><summary>Atributos</summary><div><table class=tbl><tr><th>Valor</th><th>Mod.</th><th>Portas</th><th>Idiomas</th><th>Alfabetização</th><th>Capangas</th><th>Lealdade</th></tr>
 ${['3','4–5','6–8','9–12','13–15','16–17','18'].map((v,b)=>`<tr><td>${v}</td><td>${sg(b-3)}</td><td>${Math.max(1,b-1)} em 6</td><td>${b<4?'Nativo':'Nativo + '+(b-3)}</td><td>${b<2?'Analfabeto':b<3?'Básica':'Letrado'}</td><td>${b+1}</td><td>${b+4}</td></tr>`).join('')}</table>
 <p class=note>FOR: acerto corpo a corpo e portas · DES: ataques à distância · CON: CA · INT: idiomas e alfabetização · SAB: salvaguardas contra magia · CAR: reação, capangas e lealdade.</p></div></details>
 ${REF.map(([t,x],i)=>`<details class=rf ${dk('r'+i)}><summary>${t}</summary><div class=nv>${md(x)}</div></details>`).join('')}</section>`}
 
-/** Referência rápida da aba Classe, em Markdown. Fonte: Página dos Jogadores no Notion, 22/12/2026. */
-const REF=[['Movimento e viagem',`| Classe | Rodada (10 s) | Turno (10 min) | Hex (10 km) | Encontro |
-| --- | --- | --- | --- | --- |
-| S (cavalo) | 18 m | 60 m | 1h30 | 1 em 12 |
-${Object.entries(MV).map(([k,v])=>`| ${k}${k=='C'?' (carroça)':''} | ${v.join(' | ')} |`).join('\n')}
-- **Rodada** é combate. **Turno** é exploração, em passo lento. **Hex** é viagem, só na superfície.
-- Em Turnos e Hexes, o grupo anda na classe do membro mais lento. Em Rodadas, cada um usa a própria classe.
-- Abaixo de D, você não se move. Avise o mestre se sua classe de peso mudar.
-- O grupo pode viajar até 8 horas por dia. Quem passar disso ganha Exaustão +1.
-- Parado em local perigoso e movimentado, a chance padrão de encontro é 1 em 6 a cada 2 horas, conforme o local.
-### Corrida
-- **Velocidade:** 3× a da Rodada, por até 12 Rodadas (2 min) sem penalidade. Depois disso, o mestre pode aplicar Desgaste.
-- **Recuperação:** 3 Turnos até poder correr de novo sem desvantagem.
-- **Risco:** você perde detalhes do ambiente, e o barulho pode atrair criaturas.`],
-['Descanso',`Pare a cada 5 horas. Em cada descanso, inclusive no sono, consuma 1 refeição e 1 litro de água.
-| Ambiente | Ciclo | Atividade | Descansos curtos | Sono |
-| --- | --- | --- | --- | --- |
-| Superfície | 24h | 17h | 2 de 1h | 7h |
-| Subterrâneo | 40h | 23h | 3 de 1h | 17h |
-- O ciclo muda quando você dorme no outro ambiente.
-- No descanso curto, você pode fazer atividades sem esforço e sem exploração.`],
-['Desgaste',`Três Fatores começam em 0: Estresse, Exaustão e Privação. Some os três para saber o efeito.
-| Total | Efeito |
-| --- | --- |
-| 0 a 2 | Nenhum |
-| 3 a 4 | −1 em testes de atributo e salvaguardas |
-| 5 a 6 | −2 nesses testes e −1 classe de movimento |
-| 7 a 8 | −4 nesses testes e −2 classes de movimento |
-| 9 ou mais | O maior Fator decide: Estresse traz insanidade, Exaustão traz colapso, Privação traz morte |
-As penalidades também podem afetar testes de probabilidade. Em empate com 9 ou mais, o mestre decide.
-### O que aumenta
-| Situação | Fator |
-| --- | --- |
-| Não comer em um descanso | Privação +1 |
-| Não beber água em um descanso | Privação +1 |
-| Pular um descanso curto | Exaustão +1 |
-| Viajar mais de 8 horas no dia | Exaustão +1 |
-| Não dormir no descanso longo | Exaustão +1 e Privação +1 |
-| Passar 1 Turno em sala com cheiro pútrido forte | Estresse +1 |
-| Ficar coberto de gosma de slime | Estresse +1 |
-### O que reduz
-A rotina normal de comer, beber e descansar não reduz Desgaste. Para baixar um Fator:
-- comer e beber bem acima do necessário em um descanso
-- descansar além do exigido
-- usar medicamentos, tratamentos específicos ou magia`],
-['Testes',`Testes de d20 decidem ações sem consequência clara. O valor a alcançar pode ser oculto ou revelado.
-### Acerto
-Vale para ataques corpo a corpo, arremessos e disparos. O resultado deve ser igual ou maior que a CA da criatura, ou que o valor definido pelo mestre para objetos.
-### Ladinagem
-Vale para escalar, desativar armadilhas, se esconder, se mover em silêncio, abrir fechaduras, roubar bolsos etc. Qualquer personagem pode tentar. O Ladino soma os bônus da classe.
-- **O que pode prejudicar:** cota de malha, meia-placa, manopla e botas de ferro.
-- **Quando não rolar:** se o Ladino só precisa de tempo para destrancar uma fechadura e tem esse tempo, ela abre.
-### Salvaguardas
-Role 1d20: sucesso com resultado igual ou maior que o valor da salvaguarda. Contra algo mágico, some o bônus de Sabedoria.`],
-['Combate',`- **Iniciativa:** dois ou mais d6, para decidir quem age primeiro quando a situação não deixa claro.
-- **Rodada:** 10 segundos, em que todos têm o seu turno.
-- **No seu turno:** uma ação e um movimento, em qualquer ordem. O movimento vem do peso carregado.
-- Pegar um item de dentro da mochila gasta a ação do turno.`],
-['Categorias das armas',`| Nome | Descrição |
+/** Referência rápida da aba Classe, em Markdown. Fonte: Página dos Jogadores no Notion, 24/12/2026. */
+const REF=[['Movimento e viagem',`| Classe | Peso até | Rodada (10 s) | Turno (10 min) | Hex (10 km) | Encontro | Veículo |
+| --- | --- | --- | --- | --- | --- | --- |
+${Object.entries(MV).map(([k,v],i)=>`| ${k} | ${PC[i]} | ${v.join(' | ')} | ${k=='C'?'Carroça':''} |`).join('\n')}
+- **Rodada** é combate, com deslocamento rápido e breve. **Turno** é exploração, em passo lento. **Hex** é viagem de grandes distâncias, em caminhada normal.
+- Em Turnos e Hexes, o grupo anda na classe do membro mais lento. Em Rodadas, cada um usa a própria classe de peso.
+- Depois de ${PC[3]}, o personagem não consegue explorar nem viajar.
+- O grupo pode explorar por até 15 horas por dia sem muitos problemas com exaustão. Manter esse tempo por mais dias pode causar problemas relevantes.
+- A frequência das rolagens de encontro depende do local. Parado em local perigoso e movimentado, a chance padrão é 1 em 8 a cada 2 horas, e também varia conforme o local.`],
+['Descanso',`A cada 5 horas, o grupo precisa parar para consumir 1 litro de água e 1 unidade de alimento. A terceira parada é o descanso de fato e exige sono.`],
+ ['Categorias das armas',`| Nome | Descrição |
 | --- | --- |
 | Corpo a Corpo | Atinge alvo em contato ou adjacente. |
 | Arremesso | Lança a própria arma. Fora do alcance, sem efeito relevante. |
@@ -1247,11 +1189,12 @@ Role 1d20: sucesso com resultado igual ou maior que o valor da salvaguarda. Cont
 | Recarregar | Dispara em rodadas alternadas, por causa da recarga. |`],
 ['Magia',`- **Requisitos:** ter o feitiço inteiro decorado e executar os passos que ele exige, em geral a recitação em voz alta na Língua Antiga (Mithric), gestos ou os dois.
 - **Tempo:** 10 segundos por nível do feitiço.
-- **Perda:** a conjuração consome a fonte direta, seja a memória, seja o texto. Com dois feitiços muito parecidos decorados, conjurar um apaga parte do outro.
+- **Perda:** a conjuração consome a fonte direta, seja a memória, seja o texto.
 - **Conjuração por leitura:** quem sabe a escrita e a pronúncia pode conjurar lendo um pergaminho, que se apaga.
 - **Grimórios:** usá-los como pergaminho pode soltar os outros feitiços em cadeia, mesmo com tinta inerte.
 - **Autoconjuração:** feitiços escritos sem tinta magicamente inerte tendem a se conjurar sozinhos.
-- **Interrupção ao decorar:** perde o progresso e recebe Estresse igual ao nível do maior feitiço que estava decorando.
+- **Espaços de feitiço:** o limite de feitiços decorados ao mesmo tempo, por nível de feitiço, está na tabela da classe.
+- **Interrupção ao decorar:** perde todo o progresso e causa um revés severo na mente.
 ### Domínios
 - **Criação:** traz matéria, energia ou entidades para o local.
 - **Alteração:** modifica propriedades, estado ou fluxo da existência, incluindo a própria magia.
@@ -1263,8 +1206,6 @@ Role 1d20: sucesso com resultado igual ou maior que o valor da salvaguarda. Cont
 - Cada moeda pesa 1 c (50 g). Cada moeda de prata conquistada na sessão vale 1 XP.
 - Os preços do comércio são referência e podem variar. É possível buscar itens fora da lista.
 - Não é permitido comprar itens fora de sessão, exceto durante a criação de personagem.`],
-['Proficiências',`Sem proficiência em uma arma ou armadura, você não aproveita os modificadores positivos dos atributos e da classe nos testes com o equipamento. Os negativos continuam valendo. Modificadores de itens mágicos são aplicados sempre.
-É possível treinar para adquirir proficiência. As condições do treino dizem quanto tempo ele leva.`],
 ['Interlúdios',`É o tempo fora da exploração, descansando em um ponto seguro. No início da sessão, antes da exploração, declare o que o personagem fez.
 - As ações são opcionais, mas hospedagem, comida e bebida desse tempo são cobradas.
 - Não podem haver riscos ou perigos nessas ações.`]];
@@ -1593,13 +1534,13 @@ ${k=='p'?'<button class=sm data-a=mpc>Carregar arquivo</button>':''}${X.length?`
 
 function help(){return `<div class=dh><b>Como usar a ficha</b><button class="ic hb" data-a=cx aria-label=Fechar autofocus>&#10005;</button></div>
 <h3>Salvar e carregar</h3><ul><li>Com o salvamento automático ligado (padrão), a ficha fica guardada neste navegador e aparece na tela inicial.</li><li><b>Exportar ficha</b>, em Opções, salva um arquivo .json ou copia o código da ficha para mandar no chat do grupo. Guarde um dos dois: é o backup e o jeito de levar a ficha para outro aparelho. <b>Carregar ficha</b> abre o arquivo ou o código colado.</li><li>Com uma ficha aberta, tocar em ARDEN VUL no topo troca de ficha.</li><li>Limpar os dados do navegador apaga as fichas que não foram exportadas. O Safari faz isso sozinho após 7 dias sem visitar o site. A tela inicial mostra quando cada ficha foi exportada pela última vez.</li><li>Títulos com seta abrem e fecham os detalhes do bloco. Fechado, o bloco mostra só o resumo. Todos começam fechados, e a ficha lembra a escolha neste navegador.</li><li>No celular, dentro da ficha, as abas, Desfazer, Tela cheia, Ajuda e as opções ficam no menu, à direita do topo. O X volta da ajuda para o menu e do menu para a aba.</li><li><b>&#8630;</b> no topo (Desfazer, no menu do celular) ou Ctrl+Z desfaz a última alteração. Exclusões de item e feitiço podem ser desfeitas.</li><li>Em <b>Opções</b> há três temas: Preto, Cinza e Branco. Auto segue o aparelho.</li><li>Recarregar a página reabre a mesma ficha e aba. O botão Voltar do navegador volta para a aba anterior.</li></ul>
-<h3>Criação</h3><ul><li>Os atributos são digitados ou rolados com <b>Rolar 3d6 para todos</b>, que pede o nome do jogador, rola os seis de uma vez e entra no histórico da aba Dados. Essa rolagem só pode ser feita uma vez por ficha nova e os valores não mudam. Nível, PV máximo, acerto, salvaguardas, CA, idiomas, capangas e classe de peso são calculados.</li><li>O personagem começa com 20 ciclos de prata. Cada classe tem três kits (subterrâneo, ermos e situações gerais), e o troco vai para o saco. <b>Sem kit</b> entrega as moedas para comprar tudo no Inventário. O Símbolo Sagrado do Devoto e os 2 pergaminhos do Arcanista são itens de classe, fora do orçamento.</li><li>O nível sobe sozinho quando a experiência alcança a tabela, e o PV atual recebe o aumento do PV máximo. O campo <b>+ XP</b> soma ao total.</li><li>As salvaguardas mostradas já incluem a penalidade do Desgaste. As armas no Corpo mostram o acerto, sem os bônus positivos quando não há proficiência.</li></ul>
-<h3>Inventário</h3><ul><li><b>Corpo</b> guarda armas, armaduras, anéis, colares, e também mochilas, sacos e bolsas de cinto vestidos. O limite é o peso máximo da classe de peso D da classe.</li><li>Contêineres ficam um dentro do outro. O cabeçalho dourado abre e fecha o conteúdo, e a linha na base mostra quanto da capacidade está ocupada. Vazio, o contêiner aparece como um item comum. Um contêiner especial pode ter redução de peso: o conteúdo pesa menos para quem o carrega.</li><li>Arraste a linha de um item para mudar a ordem ou para dentro de outro contêiner, até recolhido. No toque, segure a linha por um instante antes de arrastar. No teclado, Alt com seta para cima ou para baixo muda a ordem. Arrastar leva a pilha inteira, e <b>Mover</b> pergunta quantas.</li><li>Toque num item para ver a descrição, mudar a quantidade, <b>Editar</b>, <b>Renomear</b>, <b>Mover</b> ou <b>Excluir</b>. Nos contêineres com conteúdo, as ações ficam no <b>&#8943;</b>. Com mais de uma unidade, a ficha pergunta quantas mover. Contêineres levam o conteúdo junto.</li><li><b>Adicionar item</b> fica acima de Guardado fora e mantém o local escolhido para o próximo item.</li><li><b>Guardado fora</b> serve para o baú do ponto seguro, um quarto ou o banco. Nada ali conta no peso.</li><li>A classe de peso (A a D) vem da soma de tudo o que está com o personagem e define o movimento. Desgaste de 5 ou mais reduz a classe.</li><li><b>Comprar</b> adiciona o item e desconta o preço un. (em prata) vezes a quantidade das moedas carregadas, no valor exato quando dá. Se faltar troco, usa uma moeda maior e o troco volta em ouro, prata e cobre no mesmo contêiner dela. O preço vem do comércio e pode ser alterado. <b>Adicionar</b> ignora o preço. Moedas do mesmo tipo no mesmo lugar viram uma pilha só.</li><li>Armas de disparo no Corpo mostram a munição carregada: pedras, flechas ou virotes.</li><li><b>Editar</b> abre a edição do item: peso por unidade, local, capacidade, redução de peso, CA, moeda, tipo-base e notas. O tipo-base mantém uma arma, munição ou armadura renomeada (ex.: Espada do avô) na proficiência, no acerto e na contagem de munição. <b>Copiar código do item</b> gera um texto para colar na ficha de outro jogador com <b>Colar código</b>.</li></ul>
-<h3>Magia</h3><ul><li>A aba aparece para Arcanista e Devoto. Lutador, Andarilho e Ladino podem ligá-la em <b>Opções</b> e definir lista arcana e/ou divina, espaços de feitiço, nível máximo e divindade. O Feitiço Representante é só do Devoto.</li><li>Decorar respeita os Espaços de Feitiço e o nível máximo. Conjurar remove o feitiço da mente.</li><li><b>Grimórios e pergaminhos</b> reúne os feitiços escritos nos itens do inventário que têm grimório ou pergaminho no nome. <b>Anotar</b> escreve um feitiço num deles. Decorar mantém o texto. Conjurar lendo apaga o texto, e um grimório pode soltar os outros feitiços em cadeia. Um pergaminho chamado <b>Pergaminho: Sono</b> já entra com o feitiço.</li><li><b>Novo feitiço</b>, no fim de cada lista, cria um feitiço desta ficha. Ele aparece no nível escolhido e pode ser decorado. O ✕ ao lado do nome o exclui.</li><li>O nome de cada feitiço abre a página dele no Notion. <b>Novo ritual</b> zera os usos do Feitiço Representante.</li></ul>
+<h3>Criação</h3><ul><li>Os atributos são digitados ou rolados com <b>Rolar 3d6 para todos</b>, que pede o nome do jogador, rola os seis de uma vez e entra no histórico da aba Dados. Essa rolagem só pode ser feita uma vez por ficha nova e os valores não mudam. Nível, PV máximo, acerto, salvaguardas, CA, idiomas, capangas e classe de peso são calculados.</li><li>O personagem começa com 20 ciclos de prata. Cada classe tem três kits (subterrâneo, ermos e situações gerais), e o troco vai para o saco. <b>Sem kit</b> entrega as moedas para comprar tudo no Inventário. O Símbolo Sagrado do Clérigo e os 2 pergaminhos do Mago são itens de classe, fora do orçamento.</li><li>A classe Andarilho saiu da criação. As fichas que já a têm continuam com ela.</li><li>O nível sobe sozinho quando a experiência alcança a tabela, e o PV atual recebe o aumento do PV máximo. O campo <b>+ XP</b> soma ao total.</li><li>As armas no Corpo mostram o acerto, sem os bônus positivos quando não há proficiência.</li></ul>
+<h3>Inventário</h3><ul><li><b>Corpo</b> guarda armas, armaduras, anéis, colares, e também mochilas, sacos e bolsas de cinto vestidos. O limite é ${fmt(PC[3])} c.</li><li>Contêineres ficam um dentro do outro. O cabeçalho dourado abre e fecha o conteúdo, e a linha na base mostra quanto da capacidade está ocupada. Vazio, o contêiner aparece como um item comum. Um contêiner especial pode ter redução de peso: o conteúdo pesa menos para quem o carrega.</li><li>Arraste a linha de um item para mudar a ordem ou para dentro de outro contêiner, até recolhido. No toque, segure a linha por um instante antes de arrastar. No teclado, Alt com seta para cima ou para baixo muda a ordem. Arrastar leva a pilha inteira, e <b>Mover</b> pergunta quantas.</li><li>Toque num item para ver a descrição, mudar a quantidade, <b>Editar</b>, <b>Renomear</b>, <b>Mover</b> ou <b>Excluir</b>. Nos contêineres com conteúdo, as ações ficam no <b>&#8943;</b>. Com mais de uma unidade, a ficha pergunta quantas mover. Contêineres levam o conteúdo junto.</li><li><b>Adicionar item</b> fica acima de Guardado fora e mantém o local escolhido para o próximo item.</li><li><b>Guardado fora</b> serve para o baú do ponto seguro, um quarto ou o banco. Nada ali conta no peso.</li><li>A classe de peso (A a D) vem da soma de tudo o que está com o personagem e define o movimento.</li><li><b>Comprar</b> adiciona o item e desconta o preço un. (em prata) vezes a quantidade das moedas carregadas, no valor exato quando dá. Se faltar troco, usa uma moeda maior e o troco volta em ouro, prata e cobre no mesmo contêiner dela. O preço vem do comércio e pode ser alterado. <b>Adicionar</b> ignora o preço. Moedas do mesmo tipo no mesmo lugar viram uma pilha só.</li><li>Armas de disparo no Corpo mostram a munição carregada: pedras, flechas ou virotes.</li><li><b>Editar</b> abre a edição do item: peso por unidade, local, capacidade, redução de peso, CA, moeda, tipo-base e notas. O tipo-base mantém uma arma, munição ou armadura renomeada (ex.: Espada do avô) na proficiência, no acerto e na contagem de munição. <b>Copiar código do item</b> gera um texto para colar na ficha de outro jogador com <b>Colar código</b>.</li></ul>
+<h3>Magia</h3><ul><li>A aba aparece para Mago e Clérigo. As outras classes podem ligá-la em <b>Opções</b> e definir lista arcana e/ou divina, espaços de feitiço por nível e divindade. O Feitiço Representante é só do Clérigo.</li><li>Cada feitiço decorado ocupa um espaço do próprio nível. O mesmo feitiço pode ser decorado mais de uma vez. Conjurar remove o feitiço da mente.</li><li><b>Grimórios e pergaminhos</b> reúne os feitiços escritos nos itens do inventário que têm grimório ou pergaminho no nome. <b>Anotar</b> escreve um feitiço num deles. Decorar mantém o texto. Conjurar lendo apaga o texto, e um grimório pode soltar os outros feitiços em cadeia. Um pergaminho chamado <b>Pergaminho: Sono</b> já entra com o feitiço.</li><li><b>Novo feitiço</b>, no fim de cada lista, cria um feitiço desta ficha. Ele aparece no nível escolhido e pode ser decorado. O ✕ ao lado do nome o exclui.</li><li>O nome de cada feitiço abre a página dele no Notion. <b>Novo ritual</b> zera os usos do Feitiço Representante.</li></ul>
 <h3>Anotações</h3><ul><li>O caderno é um só neste navegador e vale para todos os personagens. Abre pela aba Anotações ou pela tela inicial, e salva sozinho.</li><li>Os blocos à esquerda são as pastas. Arraste pastas e páginas para mudar a ordem, ou solte uma página numa pasta para mudá-la de lugar. O <b>&#8943;</b> renomeia, move e exclui. No toque, arraste as páginas pela alça de pontos.</li><li><b>Editar</b> (ou dois cliques no texto) abre a escrita em Markdown: títulos, negrito, itálico, riscado, listas, tarefas, citação, link, tabela e código. Tarefas podem ser marcadas durante a leitura. <b>Tela cheia</b> usa as duas páginas do livro para a nota aberta.</li><li>As anotações não vão no arquivo da ficha. <b>Exportar</b>, abaixo do livro ou na tela inicial, salva só elas. Fichas antigas passam as anotações para uma pasta com o nome do personagem.</li></ul>
 <h3>Mapas</h3><ul><li>Os mapas não pertencem a um personagem. Abrem pela aba Mapas ou pela tela inicial.</li><li><b>Comunitários</b>: qualquer jogador cria, edita, renomeia e exclui. O ponteiro, com o nome do jogador, e o desenho de cada um aparecem ao vivo para todos. <b>Pessoais</b>: ficam só neste navegador.</li><li>O <b>&#8943;</b> copia um mapa de um grupo para o outro, exporta e exclui. Excluir manda para a lixeira por 30 dias. O arquivo .excalidraw exportado também abre em excalidraw.com.</li><li>A roda do mouse dá zoom. <b>Ctrl</b> com a roda sobe e desce a vista, e <b>Shift</b> com a roda anda para os lados. Arrastar com o botão direito ou o do meio também move a vista.</li><li>O mapa abre com grade. O menu de três linhas salva e copia como imagem, liga e desliga a grade, muda o fundo e lista os atalhos.</li></ul>
 <h3>Dados</h3><ul><li>A aba <b>Dados</b> rola com os comandos do Rollem (lista em Comandos, na própria aba). Cada rolagem aparece na hora para todos os jogadores e o mestre, com o nome do jogador e do personagem.</li><li>O histórico fica guardado por 30 dias. Preencha Jogador(a) na aba Personagem para as rolagens saírem com o seu nome.</li></ul>
-<h3>Mestre</h3><ul><li>Com a ficha aberta, ela vai para o mestre a cada alteração e uma vez por minuto, sem as anotações. Os outros jogadores não a veem.</li><li>O mestre pode mudar PV, Desgaste e itens. A mudança chega na hora com a ficha aberta, ou quando você abrir a ficha de novo, e ↶ desfaz.</li><li>Uma ficha sem sinal há 1 dia sai do servidor. Abrir a ficha envia de novo.</li></ul>`}
+<h3>Mestre</h3><ul><li>Com a ficha aberta, ela vai para o mestre a cada alteração e uma vez por minuto, sem as anotações. Os outros jogadores não a veem.</li><li>O mestre pode mudar PV e itens. A mudança chega na hora com a ficha aberta, ou quando você abrir a ficha de novo, e ↶ desfaz.</li><li>Uma ficha sem sinal há 1 dia sai do servidor. Abrir a ficha envia de novo.</li></ul>`}
 
 function tabs(){return [['p','Personagem'],['i','Inventário'],...(C().mg||S.mx.on?[['g','Magia']]:[]),['c','Classe'],['n','Anotações'],['m','Mapas'],['r','Dados']]}
 const VIEWS={p:pers,i:inv,g:mag,c:cls,n:notes,m:()=>Mp.vista(),r:()=>Dz.view().replace('<details ',`<details ${dk('dz')} `)};
@@ -1759,12 +1700,12 @@ document.addEventListener('keydown',e=>{if(ar?.on&&e.key=='Escape'){arFim();retu
 // ===== Mestre: a ficha aberta vai para fichas/ID (sem anotações). As alterações do mestre chegam como comandos em cmd/ID =====
 // Aberta, a ficha reenvia a cada minuto: sem sinal há 2,5 min, o mestre a vê offline. Sem sinal há 1 dia, sai do servidor (Fb.gc).
 let pubT,pubJ='',pubE=0,cmdS=null;
-/** O que o mestre vê: o resumo do topo, atributos [valor, modificador], salvaguardas já com o Desgaste, os locais possíveis e os itens de cada local, com peso efetivo. */
+/** O que o mestre vê: o resumo do topo, atributos [valor, modificador], salvaguardas, os locais possíveis e os itens de cada local, com peso efetivo. */
 function resumo(D){const c=C(),k=D.wk,it=p=>kids(p).map(x=>({i:x.i,n:x.n,q:x.q,w:x.w,d:x.d,e:D['iw_'+x.i],...(isC(x)?{k:1}:{})}));
- const g=[['corpo','Corpo',D.pt+' / '+fmt(c.pc[3])+' c'],...[...tree('corpo'),...tree('fora')].map(({x,path})=>[x.i,[...path.slice(1),x.n].join(' › ')+(root(x)=='fora'?' (fora)':''),fmt(load(x.i))+(x.cap?' / '+fmt(x.cap):'')+' c']),
+ const g=[['corpo','Corpo',D.pt+' / '+fmt(PC[3])+' c'],...[...tree('corpo'),...tree('fora')].map(({x,path})=>[x.i,[...path.slice(1),x.n].join(' › ')+(root(x)=='fora'?' (fora)':''),fmt(load(x.i))+(x.cap?' / '+fmt(x.cap):'')+' c']),
   ...(kids('fora').length?[['fora','Fora, sem local','']]:[])];
- return {no:S.no,jo:S.jo,cl:c.n,lv:D.lv,pv:num(S.pv),pvm:D.pvm,ca:D.ca,dg:S.dg.map(num),dgt:D.dgt,dge:D.dge,we:D.we,pt:D.pt,at:AT.map(([k])=>[num(S.at[k]),D['m_'+k]]),sv:SV.map((_,k)=>D['sv'+k]),
-  nx:k<0?'acima do máximo de '+fmt(c.pc[3])+' c':k<3?'ABCD'[k+1]+' acima de '+fmt(c.pc[k])+' c':'imóvel acima de '+fmt(c.pc[3])+' c',
+ return {no:S.no,jo:S.jo,cl:c.n,lv:D.lv,pv:num(S.pv),pvm:D.pvm,ca:D.ca,we:D.we,pt:D.pt,at:AT.map(([k])=>[num(S.at[k]),D['m_'+k]]),sv:SV.map((_,k)=>D['sv'+k]),
+  nx:k<0?'acima do máximo de '+fmt(PC[3])+' c':k<3?'ABCD'[k+1]+' acima de '+fmt(PC[k])+' c':'imóvel acima de '+fmt(PC[3])+' c',
   lc:[...places(),['fora','Fora, sem local']],g:g.map(([i,n,l])=>({i,n,l,it:it(i)}))}}
 /** Envia a ficha 700 ms depois da última alteração, só se mudou. Chamado pelo out(), que roda a cada mudança, e a cada minuto como sinal de vida. */
 function pub(){clearTimeout(pubT);pubT=setTimeout(()=>{if(!FB||!S)return;const o=resumo(derive()),j=JSON.stringify(o);if(j==pubJ)return;pubJ=j;
@@ -1777,10 +1718,9 @@ function cmdSub(){const id=FB&&S?S.id:'';if((cmdS?.id||'')==id)return;cmdS?.clos
 function cmdRun(o){if(!S||S.id!=cmdS?.id)return;const K=Object.keys(o).filter(k=>o[k]&&typeof o[k]=='object').sort();if(!K.length)return;
  K.forEach(k=>{try{cmdDo(o[k])}catch(e){}delete o[k]});
  Fb.send('cmd/'+S.id,'PATCH',Object.fromEntries(K.map(k=>[k,null]))).catch(()=>{});mark(1);tab=='n'||tab=='m'?out():render();ok('Ficha alterada pelo mestre · ↶ desfaz')}
-/** Um comando do mestre: pv, dg (desgaste), it (cria ou edita item) ou del. Vem da rede: tudo passa por num(), fi() e pelos destinos válidos. */
+/** Um comando do mestre: pv, it (cria ou edita item) ou del. Vem da rede: tudo passa por num(), fi() e pelos destinos válidos. */
 function cmdDo(c){
  if(c.o=='pv')S.pv=num(c.v);
- else if(c.o=='dg')S.dg=[0,1,2].map(k=>Math.max(0,num(c.v?.[k])));
  else if(c.o=='del'){const x=byId(cleanId(c.i));if(x)del(x)}
  else if(c.o=='it'&&c.x&&typeof c.x=='object'){const y=c.x,x=byId(cleanId(y.i)),w=y.w===''||y.w==null?null:y.w;
   if(x){const z=fi({...x,n:y.n??x.n,q:y.q??x.q,w:w??x.w,d:y.d??x.d});['n','q','w','d'].forEach(k=>x[k]=z[k]);if(y.c&&y.c!=x.c&&dest(x).some(([k])=>k==y.c))move(x,y.c,x.q)}
@@ -1877,7 +1817,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.method=='dial
   if(buy&&pu==null)return ok('Informe o preço un. (cp) para comprar');if(buy&&!pay(pu*q))return ok(`Moedas carregadas não bastam: custa ${v}`);
   addItem(n,q,fd.get('w')===''?'':num(fd.get('w')),fd.get('c'));mark(1);render();if(matchMedia('(pointer:fine)').matches)$('#adf').n.focus({preventScroll:true});ok((buy?`Comprado por ${v}: `:'Adicionado: ')+n);return}
  // níveis sem espaço livre já vêm desabilitados no select
- if(f.id=='fef'){const [g,l,...n]=String(new FormData(f).get('s')).split('|'),L=+l,D=derive();if(!L||D.edu+L>D.edf)return;S.fe.push({n:n.join('|'),l:L,g});mark(1);render();return}
+ if(f.id=='fef'){const [g,l,...n]=String(new FormData(f).get('s')).split('|'),L=+l;if(!L||falta({g,l:L},derive()))return;S.fe.push({n:n.join('|'),l:L,g});mark(1);render();return}
  if(f.id=='anf'){const fd=new FormData(f),x=byId(fd.get('x')),[g,l,...n]=String(fd.get('s')).split('|'),y=feN({g,l,n:n.join('|')});if(!x||!l)return;if(x.fe?.some(z=>z.g==g&&z.n==y.n))return ok('Este feitiço já está escrito nesse item');anc=x.i;escreve(x,[...x.fe||[],y]);mark(1);render();ok('Anotado: '+y.n);return}
  if(f.matches('.sxf')){const g=f.dataset.g,n=f.n.value.trim(),l=+f.l.value;if(!n)return;if(lst(g).flat().includes(n))return ok('Já existe um feitiço com esse nome');S.sx.push({n,l,g});mark(1);render();ok(`Criado: ${n} (${l}º nível)`);return}
  if(f.id=='nf'){$('#nw').close();try{localStorage.removeItem(RA)}catch(x){}const fd=new FormData(f),s=newSheet(fd);adc='corpo';vt(()=>{openS(s,KITS[s.cl][fd.get('kt')]?'p':'i');save();$('#m').scrollTo(0,0)});return}
@@ -1889,11 +1829,11 @@ function editItem(x){if(!x)return;eid=x.i;const f=$('#ief');f.reset();$('#iet').
  Object.entries({n:x.n,q:x.q,w:x.w,m:x.m||'',b:x.b||'',ca:x.ca||'',sh:x.sh||'',cap:x.cap??'',r:x.r||'',d:x.d}).forEach(([k,v])=>f[k].value=v);f.ct.checked=isC(x);f.z.checked=!!x.z;f.q.disabled=isC(x);$('#ie').showModal()}
 
 // ===== Formulário de criação =====
-function kitPrev(){const fd=new FormData($('#nf')),cl=fd.get('cl'),kt=+fd.get('kt'),k=mkKit(cl,kt),c=CL[cl],w=k.it.reduce((a,x)=>a+x.w*x.q,0);
+function kitPrev(){const fd=new FormData($('#nf')),cl=fd.get('cl'),kt=+fd.get('kt'),k=mkKit(cl,kt),w=k.it.reduce((a,x)=>a+x.w*x.q,0);
  $('#kp').innerHTML=`<ul>${k.it.filter(x=>!x.m).map(x=>`<li><span>${x.q>1?x.q+'× ':''}${esc(x.n)}</span><span class=mut>${CAT.get(x.n)&&!x.d.includes('Item de classe')?fmt(CAT.get(x.n).p*x.q/10)+' cp':'classe'}</span></li>`).join('')}</ul>
-<p class=note>${KITS[cl][kt]?`Gasto ${fmt(k.cost/10)} cp, troco ${fmt(k.tr/10)} cp. Peso ${w} c, classe A até ${c.pc[0]} c.`:'Os 20 ciclos de prata ficam no Corpo e a ficha abre no Inventário. Compre em Adicionar item.'}${cl=='arcanista'?' Mais os 2 pergaminhos escolhidos.':''}</p>`}
+<p class=note>${KITS[cl][kt]?`Gasto ${fmt(k.cost/10)} cp, troco ${fmt(k.tr/10)} cp. Peso ${w} c, classe A até ${PC[0]} c.`:'Os 20 ciclos de prata ficam no Corpo e a ficha abre no Inventário. Compre em Adicionar item.'}${cl=='arcanista'?' Mais os 2 pergaminhos escolhidos.':''}</p>`}
 $('#nk').innerHTML=KITN.map(([n,d],i)=>`<label><input type=radio name=kt value=${i}${i?'':' checked'} required><b>${n}</b><small>${d}</small></label>`).join('');
-$('#ncl').innerHTML=Object.entries(CL).map(([k,c],i)=>`<label><input type=radio name=cl value=${k}${i?'':' checked'} required><b>${c.n}</b><small>${c.d}</small></label>`).join('');
+$('#ncl').innerHTML=Object.entries(CL).filter(([,c])=>!c.old).map(([k,c],i)=>`<label><input type=radio name=cl value=${k}${i?'':' checked'} required><b>${c.n}</b><small>${c.d}</small></label>`).join('');
 $('#nat').innerHTML=AT.map(([k,a,n])=>`<label class=f><span class=lb title="${n}">${a} *</span><input name=a_${k} type=number min=3 max=18 step=1 inputmode=numeric required aria-label="${n}"></label>`).join('');
 $$('.sp1').forEach((s,i)=>s.innerHTML=SB+SP.a[0].map((n,j)=>`<option${j==i*6?' selected':''}>${esc(n)}</option>`).join(''));
 $('#nf').addEventListener('change',e=>{if(e.target.name=='cl'||e.target.name=='kt')kitPrev()});
@@ -1951,29 +1891,31 @@ $('#hp').innerHTML='<div id=hpx>'+help()+'</div>';$('[data-a=au]').textContent='
 
 // ===== Autoteste: abra com #test e veja o console =====
 if(location.hash=='#test')(async()=>{const a=(c,m)=>console[c?'log':'error']((c?'ok ':'FALHA ')+m);
- Object.keys(CL).forEach(cl=>{a(['xp','pv','ac','sv'].every(k=>CL[cl][k].length==10),cl+': tabelas com 10 níveis');a(KITS[cl].length==3,cl+': 3 kits');
+ a(Object.keys(CL).every(cl=>['xp','pv','ac','sv'].every(k=>CL[cl][k].length==10))&&$$('#ncl input').length==4&&!$('#ncl [value=andarilho]'),'classes com 10 níveis, e Andarilho fora da criação');
+ {S=fix({cl:'andarilho',xp:2500,pv:3,at:{},dg:[3,3,3]});const D=derive(),h=pers(D);a(C().n=='Andarilho'&&D.pvm==3&&S.dg===undefined&&D.sv0==12&&D.we=='A'&&/value="andarilho" selected/.test(h)&&cls(D).includes('Intuição sobre Feras')&&!/Desgaste/.test(h+cls(D)+help()),'ficha antiga de Andarilho mantém classe e habilidades, sem Desgaste');
+  S.cl='ladino';a(!pers(derive()).includes('value="andarilho"')&&derive().la=='2:6','as outras classes não oferecem Andarilho, ladinagem 2:6')}
+ Object.keys(KITS).forEach(cl=>{a(KITS[cl].length==3,cl+': 3 kits');
   KITN.forEach(([kn],kt)=>{const nm=cl+', '+kn+': ',k=mkKit(cl,kt,cl=='arcanista'?[[PF,2,_P,{f:1}]]:[]),miss=(KITS[cl][kt]||[]).filter(([n])=>!CAT.has(n));a(!miss.length,nm+'itens existem no catálogo '+miss);
    a(k.cost+k.tr==200&&k.tr>=0,nm+'custa '+k.cost+' cc, troco '+k.tr);
    S=fix({cl,it:k.it,at:{}});a(derive().wc=='A',nm+'classe de peso A ('+derive().pt+' c)');
    a(kt==3?!S.it.some(x=>x.b)&&derive().mvc=='20 cp':S.it.some(x=>ARMAS.includes(x.b)&&(!CL[cl].pa||CL[cl].pa.includes(x.b)))&&!derive().npf,nm+(kt==3?'só moedas':'tem arma com proficiência'));
    a(S.it.every(x=>x.c=='corpo'||byId(x.c)&&x.c!=x.i)&&S.it.filter(isC).every(x=>!x.cap||load(x.i)<=x.cap),nm+'itens em contêineres que existem e cabem')})});
- S=fix({cl:'lutador',xp:6000,at:{fo:16,co:13,in:14,ca:3},dg:[3,2,1],it:[{i:'m',n:'Mochila',w:10,q:1,c:'corpo',cap:400,z:true},{i:'s',n:'Saco',w:2,q:1,c:'m',cap:200,r:50},{i:'p',n:'Pedra',w:2,q:10,c:'s'},{i:'r',n:'Ração',w:6,q:2,c:'m'},{i:'b',n:'Baú',w:200,q:1,c:'fora',cap:0},{i:'o',n:'Ouro',w:1,q:30,c:'b',m:'co'},{i:'x',n:'Colete',w:60,q:1,c:'corpo',ca:11},{i:'y',n:'Escudo',w:100,q:1,c:'m',sh:1}]});
+ S=fix({cl:'lutador',xp:6000,at:{fo:16,co:13,in:14,ca:3},it:[{i:'m',n:'Mochila',w:10,q:1,c:'corpo',cap:400,z:true},{i:'s',n:'Saco',w:2,q:1,c:'m',cap:200,r:50},{i:'p',n:'Pedra',w:2,q:10,c:'s'},{i:'r',n:'Ração',w:6,q:2,c:'m'},{i:'b',n:'Baú',w:200,q:1,c:'fora',cap:0},{i:'o',n:'Ouro',w:1,q:30,c:'b',m:'co'},{i:'x',n:'Colete',w:60,q:1,c:'corpo',ca:11},{i:'y',n:'Escudo',w:100,q:1,c:'m',sh:1}]});
  let D=derive();a(D.pt=='184','peso: mochila ignorada no corpo, saco com 50% de redução, baú fora não conta ('+D.pt+')');
  a(D.lv==3&&D.pvm==5&&D.ac=='+2'&&D.cac=='+4','nível 3 pela XP, PV 5, acerto +2, corpo a corpo +4');
  a(D.ca==12,'CA: colete 11 + CON +1, escudo na mochila não conta ('+D.ca+')');a(D.lg=='Nativo + 1'&&D.cap==1&&D.loy==4,'INT 14 e CAR 3');
- a(D.dgt==6&&D.we=='B','desgaste 6 reduz a classe de movimento A para B');a(D.mvs=='300 cp'&&D.mvc=='0 cp','moedas guardadas fora');
+ a(D.mvs=='300 cp'&&D.mvc=='0 cp','moedas guardadas fora');
  move(byId('p'),'corpo',4);a(byId('p').q==6&&kids('corpo').some(x=>x.n=='Pedra'&&x.q==4),'mover parte de uma pilha');
  move(S.it.find(x=>x.n=='Pedra'&&x.c=='corpo'),'s',4);a(byId('p').q==10&&S.it.filter(x=>x.n=='Pedra').length==1,'pilhas iguais se juntam');
  {const z=fix({cl:'ladino',it:[{i:'a',c:'b',cap:5},{i:'b',c:'a',cap:5}]}).it;a(z.find(x=>x.i=='a').c=='corpo'&&z.find(x=>x.i=='b').c=='a','ciclo de contêineres desfeito')}
  a(!fix({cl:'x'})&&fix({cl:'devoto',dm:'?'}).dm=='ordem','arquivo inválido recusado e domínio padrão');
- a(repRow(1).join()=='7,9,11,—,—,—,—,—,—'&&repRow(4).join()=='S,A,A,7,9,11,—,—,—'&&repRow(12).join()=='S,S,S,S,S,S,A,A,7','tabela do feitiço representante');
+ a(repRow(1).join()=='7,9,11,—,—,—,—,—,—'&&repRow(4).join()=='D,E,E,7,9,11,—,—,—'&&repRow(12).join()=='D,D,D,D,D,D,E,E,7','tabela do feitiço representante');
  a(md('<img src=x> [x](javascript:y)')=='<p>&#60;img src=x&#62; x</p>','markdown escapa HTML e bloqueia javascript:');
  a(dec(enc([{n:'Espada á'}]))[0].n=='Espada á','código de item ida e volta');
  {const f=i=>{const d=new FormData();d.set('cl','lutador');d.set('a_in',i);return newSheet(d)};a(f(6).li=='Arconteano'&&f(6).se=='Mithric (Arconteano)'&&f(5).se=='','ficha nova: Arconteano sempre, Mithric com INT 6+')}
  a(fix({cl:'ladino',la:'Comum'}).li=='Comum'&&fix({cl:'ladino',ra:'Elfo'}).ra===undefined,'ficha antiga: idiomas viram línguas, raça descartada');
- S=fix({cl:'devoto',at:{fo:16},dg:[2,1,0],it:[{i:'e',n:'Espada',w:25},{i:'f',n:'Funda',w:2}]});D=derive();
+ S=fix({cl:'devoto',at:{fo:16},it:[{i:'e',n:'Espada',w:25},{i:'f',n:'Funda',w:2}]});D=derive();
  a(D.wa_e=='corpo a corpo +0 · sem proficiência'&&D.wa_f=='distância +0 (3m–50m) · pedras: 0','armas: sem proficiência perde os bônus positivos ('+D.wa_e+' | '+D.wa_f+')');
- a(D.sv0==CL.devoto.sv[0][0]+1&&D.svd!='','desgaste 3 soma 1 às salvaguardas');
  {const o=resumo(D);a(o.at.length==6&&o.at[0]+''=='16,'+D.m_fo&&o.sv.length==5&&o.sv[0]==D.sv0,'atributos e salvaguardas vão para o mestre')}
  S=fix({cl:'devoto',it:[{i:'e',n:'Espada do avô',b:'Espada',w:25},{i:'f',n:'Funda +1',b:'Funda',w:2},{i:'s',n:'Bolsa',cap:25},{i:'p',n:'Pedra',w:2,q:7,c:'s'},{i:'k',n:'Pedra',w:2,q:9,c:'fora'},{i:'c',n:'Colete élfico',b:'Gambeson',w:60,ca:12}]});D=derive();
  a(D.wa_e.endsWith('sem proficiência')&&D.wa_f.endsWith('pedras: 7')&&D.npf=='Sem proficiência: Espada do avô, Colete élfico','tipo-base: renomeadas continuam armas e armaduras, munição carregada contada ('+D.npf+')');
@@ -1989,23 +1931,28 @@ if(location.hash=='#test')(async()=>{const a=(c,m)=>console[c?'log':'error']((c?
  S=fix({cl:'ladino',it:[{i:'a',n:'Prata',m:'cp',w:1,q:3},{i:'b',n:'Ciclo de prata',m:'cp',w:1,q:2,c:'fora',d:'x'}]});move(byId('b'),'corpo',2);a(S.it.length==1&&byId('a').q==5,'moedas do mesmo tipo se juntam mesmo com nome ou descrição diferentes');
  S=fix({cl:'lutador',pv:9});a(derive().pvw!='','PV acima do máximo avisa');
  a(['a','d'].every(g=>{const n=SP[g].flat();return n.every(x=>/^[0-9a-f]{32}$/.test(SPU[g][x]))&&Object.keys(SPU[g]).length==n.length}),'todo feitiço tem página no Notion');
- a(fix({cl:'arcanista',fe:[{n:'Sono',l:1},{n:'Inventado',l:2},{n:'Sono'}]}).fe.map(f=>f.l).join()=='1,2,3','feitiço decorado mantém o nível salvo, e sem nível usa o da lista');
+ a(fix({cl:'arcanista',fe:[{n:'Sono',l:1},{n:'Inventado',l:2},{n:'Sono'}]}).fe.map(f=>f.l).join()=='1,2,1','feitiço decorado mantém o nível salvo, e sem nível usa o da lista');
  S=fix({cl:'arcanista',xp:0,it:[{i:'k',n:'Pergaminho: Bola de Fogo',d:'Feitiço arcano de 1º nível. Item de classe, fora do orçamento.'},{i:'p',n:'pergaminho de sono',q:2},{i:'v',n:PF,q:2,d:CAT.get(PF).d},{i:'g',n:'Grimório em Branco'},{i:'m',n:'Porta Mapas ou Pergaminhos',cap:20},{i:'c',n:'Pergaminho: carta do rei'}]});
- a(byId('k').fe[0].n=='Bola de Fogo'&&byId('k').fe[0].l==1&&byId('p').fe[0].n=='Sono'&&byId('p').fe[0].l==3&&!byId('c').fe&&S.it.filter(isF).length==5,'pergaminho antigo: o feitiço vem do nome');
- {const D=derive();a(!falta(byId('k').fe[0],D)&&falta(byId('p').fe[0],D)=='Nível alto'&&falta({g:'d',n:'Luz',l:1},D)=='Outra natureza','o que dá para decorar da fonte');
+ a(byId('k').fe[0].n=='Bola de Fogo'&&byId('k').fe[0].l==1&&byId('p').fe[0].n=='Sono'&&byId('p').fe[0].l==1&&!byId('c').fe&&S.it.filter(isF).length==5,'pergaminho antigo: o feitiço vem do nome');
+ {const D=derive();a(!falta(byId('k').fe[0],D)&&falta({g:'a',n:'Voar',l:3},D)=='Nível alto'&&falta({g:'d',n:'Luz',l:1},D)=='Outra natureza','o que dá para decorar da fonte');
   escreve(byId('p'),[]);a(byId('p').q==1&&byId('p').fe.length==1&&byId('v').q==3&&!byId('v').fe?.length,'conjurar de uma pilha gasta um pergaminho, que volta a ser folha em branco');
   escreve(byId('v'),[{g:'a',n:'Voar',l:4}]);const y=S.it.find(x=>x.n=='Pergaminho: Voar');a(y?.q==1&&byId('v').q==2&&fix(JSON.parse(JSON.stringify(S))).it.find(x=>x.i==y.i).fe[0].l==4,'anotar numa pilha usa uma folha, e a ida e volta mantém');
   escreve(byId('g'),[{g:'a',n:'Voar',l:4},{g:'a',n:'Sono',l:3}]);escreve(byId('g'),byId('g').fe.slice(1));a(byId('g').n=='Grimório em Branco'&&byId('g').fe[0].n=='Sono','grimório mantém o nome e os outros feitiços');
   byId('k').n='Pergaminho de Sono';byId('k').fe=[];a(!fix(JSON.parse(JSON.stringify(S))).it.find(x=>x.i=='k').fe.length,'texto apagado não volta pelo nome')}
  a(fix({cl:'ladino',id:'a"b',it:[{i:'x"><i>'}]}).id=='ab'&&fix({cl:'ladino',it:[{i:'x"><i>'}]}).it[0].i=='xi','ids de arquivo sem caracteres de HTML');
- S=fix({cl:'ladino',dt:'menor',mx:{on:1,a:0,d:1,ef:3,ml:5},sx:[{n:'Brasa',l:2,g:'d'}]});D=derive();
- a(tabs().some(t=>t[0]=='g')&&D.M.g.join()=='d'&&D.M.ml.d==3&&D.edf==3,'magia ligada em Opções: lista divina, divindade menor limita ao 3º nível');
- a(mag(D).includes('d|2|Brasa')&&!mag(D).includes('Usos por ritual'),'feitiço criado aparece para decorar e o Representante fica só no Devoto');
+ S=fix({cl:'ladino',dt:'menor',mx:{on:1,a:0,d:1,ef:5,ml:5},sx:[{n:'Brasa',l:2,g:'d'}]});D=derive();
+ a(tabs().some(t=>t[0]=='g')&&D.M.g.join()=='d'&&D.M.ml.d==3&&D.M.es.join()=='5,2,1,1,1,0','magia ligada em Opções: lista divina, divindade menor limita ao 3º nível, e o total antigo vira espaços por nível');
+ a(mag(D).includes('d|2|Brasa')&&!mag(D).includes('Usos por ritual'),'feitiço criado aparece para decorar e o Representante fica só no Clérigo');
+ S=fix({cl:'arcanista',xp:8000,fe:[{n:'Sono',l:1},{n:'Sono',l:1},{n:'Teia',l:2}]});D=derive();
+ a(D.lv==3&&D.edu==3&&D.edf==5&&D.eu1=='2/3'&&!D.edw&&!falta({g:'a',n:'Sono',l:1},D)&&falta({g:'a',n:'Voar',l:3},D)=='Nível alto','espaços por nível: Mago 3 tem 3 de 1º e 2 de 2º, e o mesmo feitiço cabe duas vezes');
+ S.fe.push({g:'a',n:'Teia',l:2},{g:'a',n:'Dardo de Sal',l:3});D=derive();a(falta({g:'a',n:'Teia',l:2},D)=='Sem espaço'&&D.edw.includes('3º')&&D.eu3=='1/0','feitiço de ficha antiga acima do limite avisa e não some');
+ S=fix({cl:'devoto',xp:28000,dt:'menor'});a(derive().M.es.join()=='3,2,2'&&fix({cl:'devoto'}).mx.es.join()=='1,0,0,0,0,0'&&SPD.d['Comunhão']=='Ordem, Neutralidade, Caos','Clérigo de divindade menor sem espaços acima do 3º nível');
+ S=fix({cl:'ladino',mx:{on:1,es:[2]}});a(derive().edf==2&&mag(derive()).includes('mx.es.5'),'espaços por nível definidos pelo jogador');
  S.mx.on=false;a(!tabs().some(t=>t[0]=='g')&&!derive().M,'magia desligada esconde a aba');
  a(fix({cl:'lutador'}).mx.on===false&&fix({cl:'devoto',fe:[{n:'Luz',l:1}]}).fe[0].g=='d','ficha antiga: magia desligada e feitiço na lista da classe');
  S=fix({cl:'lutador',pv:3});lv0=1;pm0=3;S.xp=6000;lvup();a(S.pv==5&&lv0==3,'subir de nível soma a diferença de PV');
  S.cl='arcanista';lvup();a(S.pv==2&&lv0==2,'trocar de classe ajusta o PV ao máximo da classe nova ('+S.pv+')');
- S=fix({cl:'devoto',xp:7000,pv:2,ru:2});lv0=3;pm0=2;S.xp=0;lvup();a(S.ru==1&&S.pv==1,'XP corrigida para baixo limita os usos do Representante');
+ S=fix({cl:'devoto',xp:7000,pv:2,ru:2});lv0=3;pm0=4;S.xp=0;lvup();a(S.ru==1&&S.pv==0,'XP corrigida para baixo limita os usos do Representante');
  a(dec(enc(Array.from({length:3000},(_,k)=>({n:'Item '+k,d:'x'.repeat(40)})))).length==3000,'código de 180 mil bytes sem estourar a pilha');
  {const au=auto;auto=false;S=fix({cl:'ladino',no:'A'});H=[];prev=JSON.stringify(S);ht=0;S.no='B';mark(1);S.no='C';mark(1);undo();const b=S.no;undo();a(b=='B'&&S.no=='A','desfazer volta um passo por vez');auto=au;dirty=false}
  a(nv('−1')<nv('+2')&&nv('1.234')>nv('999')&&nv('3/5')==3,'direção da rolagem dos números');
@@ -2032,8 +1979,8 @@ if(location.hash=='#test')(async()=>{const a=(c,m)=>console[c?'log':'error']((c?
   a(c('6#d4').v.split(', ').length==6&&c('ataque [1+1] e [2*3]').v=='ataque [2] e [6]'&&+c('d20+2 ataque').v>=3,'dados: repetição, colchetes e rótulo');
   a(er==4&&c('4dF').d.every(x=>x.n>=-1&&x.n<=1)&&c('d%').d[0].s==100,'dados: fórmulas inválidas dão erro, Fate e d%')}
  {S=fix({cl:'ladino',pv:3,it:[{i:'s',n:'Saco',cap:200},{i:'t',n:'Tocha Simples',w:10,q:2,c:'s'}]});
-  cmdDo({o:'pv',v:'1'});cmdDo({o:'dg',v:[2,'x',-1]});cmdDo({o:'it',x:{i:'t',n:'Tocha',q:3,w:'',c:'corpo',d:'velha'}});cmdDo({o:'it',x:{i:'n1',n:'ciclo de ouro',q:5,w:'',c:'s'}});cmdDo({o:'del',i:'s'});
-  a(S.pv==1&&S.dg.join()=='2,0,0'&&byId('t').q==3&&byId('t').w==10&&byId('t').c=='corpo'&&byId('n1').m=='co'&&byId('n1').c=='corpo'&&!byId('s'),'comandos do mestre: PV, desgaste, editar, criar pelo comércio e excluir contêiner');
+  cmdDo({o:'pv',v:'1'});cmdDo({o:'it',x:{i:'t',n:'Tocha',q:3,w:'',c:'corpo',d:'velha'}});cmdDo({o:'it',x:{i:'n1',n:'ciclo de ouro',q:5,w:'',c:'s'}});cmdDo({o:'del',i:'s'});
+  a(S.pv==1&&byId('t').q==3&&byId('t').w==10&&byId('t').c=='corpo'&&byId('n1').m=='co'&&byId('n1').c=='corpo'&&!byId('s'),'comandos do mestre: PV, editar, criar pelo comércio e excluir contêiner');
   cmdDo({o:'it',x:{i:'z"><b>',n:'X',q:1,c:'nada'}});a(byId('zb')?.c=='corpo','comando do mestre com id e local inválidos')}
  // assíncronos: código da ficha e importação com conflito de ts. O diálogo é respondido pelo teste e o armazenamento volta ao que era
  const s0=fix({cl:'ladino',no:'Zé',it:[{n:'Espada'}]});a((await unzip(await zip(s0))).it[0].b=='Espada','código da ficha ida e volta');
