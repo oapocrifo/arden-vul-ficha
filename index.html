@@ -406,7 +406,9 @@ main:has(.mpe){padding:10px 14px 12px;overflow:hidden}
 .mpp svg{width:14px;height:19px;flex:none;overflow:visible;fill:var(--c);stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
 .mpp b{margin:14px 0 0 1px;padding:1px 7px;border-radius:7px;background:var(--c);color:#fff;font:500 12px/1.5 system-ui,sans-serif;white-space:nowrap}
 /* início */
-.home{max-width:680px;margin:5dvh auto 0}
+.home{flex:none;width:100%;max-width:680px;margin:5dvh auto 0}
+/* crédito no canto inferior direito: no fim da janela, ou depois do conteúdo se ele passar da altura */
+main:has(.home){display:flex;flex-direction:column;padding-inline:max(12px,min(24px,3vw));padding-bottom:14px}.cred{margin:auto 0 0 auto;padding-top:24px;font-size:13px;color:var(--mt);text-align:right}
 .home h1{margin:2px 0 6px}
 .home .ac2{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 22px}
 .home .cd+.cd{margin-top:14px}
@@ -1067,7 +1069,7 @@ function home(){const L=Object.values(lsRead()).map(fix).filter(Boolean).sort((a
  <div class=ac2 style="margin:12px 0 2px"><button class=pri data-a=nop>Abrir anotações</button><button data-a=nex>Exportar anotações</button><button data-a=nim>Carregar anotações</button></div></section>
  <section class=cd><h2>Mapas</h2><p class=mut>Comunitários, que todos os jogadores editam, e pessoais, só neste navegador.</p>
  <div class=ac2 style="margin:12px 0 2px"><button class=pri data-a=mpo>Abrir mapas</button></div></section>
- <p class=note>O navegador pode apagar estes dados. O Safari apaga após 7 dias sem visitar o site. Exporte as fichas pelo menu Opções as anotações por aqui e os mapas pessoais na aba Mapas.</p></section>`}
+ <p class=note>O navegador pode apagar estes dados. O Safari apaga após 7 dias sem visitar o site. Exporte as fichas pelo menu Opções as anotações por aqui e os mapas pessoais na aba Mapas.</p></section><p class=cred>Ficha idealizada e desenvolvida por Thomas Elmer</p>`}
 
 /** Régua de carga: uma faixa por classe de peso, na escala do limite de cada uma. */
 const regua=()=>{const P=PC;return `<div class=ru style="--rc:${P.map((v,k)=>v-(P[k-1]||0)+'fr').join(' ')}">${P.map((v,k)=>`<div data-on=wk${k}><em>${'ABCD'[k]} <u>${MV['ABCD'[k]][0]}</u></em><i data-p=rg${k}></i><span>${fmt(v)}</span></div>`).join('')}</div>`};
