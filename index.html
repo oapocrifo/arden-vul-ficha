@@ -283,22 +283,22 @@ details.rf>div::before{content:"";display:block;height:6px}
 /* contêiner com conteúdo: caixa dentro de caixa. A linha na base do cabeçalho mostra a ocupação */
 .ct{border:1px solid var(--ck);border-radius:10px;margin-top:7px;background:var(--in);overflow:clip}
 .ct.par{background:var(--cd)}
-.cth{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(48px,auto) 24px;gap:10px;align-items:center;min-height:41px;padding:0 max(0px,18px - var(--d)*9px) 3px 10px;background:var(--c1);color:var(--cx);transition:background-color .2s}
+.cth{position:relative;display:grid;grid-template-columns:minmax(min(7em,30%),1fr) auto minmax(48px,auto) 24px;gap:10px;align-items:center;min-height:41px;padding:0 max(0px,18px - var(--d)*9px) 3px 10px;background:var(--c1);color:var(--cx);transition:background-color .2s}
 .cth::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(var(--ac),var(--ac)) 0/var(--p,0%) 100% no-repeat var(--ck);transition:background-size .5s var(--e)}
-.cb{display:flex;align-items:center;gap:9px;min-width:0;padding:0;border:0;color:inherit;text-align:left}.cb:hover{color:inherit}
+.cb{display:flex;align-items:center;gap:9px;min-width:0;padding:7px 0;border:0;color:inherit;text-align:left}.cb:hover{color:inherit}
 .cb::before,.ib::before{content:"";position:absolute;inset:0;z-index:1}
 .cb:active,.ib:active{translate:none!important}
-.cb .n{font:600 16.5px/1.2 var(--sf);color:var(--cn);white-space:nowrap;overflow-x:clip;text-overflow:ellipsis;text-box:trim-both cap alphabetic}
+.cb .n{font:600 16.5px/1.2 var(--sf);color:var(--cn);min-width:0;overflow-wrap:anywhere;text-box:trim-both cap alphabetic}
 .nom>.pv2{margin-left:-12px;text-indent:12px}/* a margem anula o espaço entre colunas: sem lugar para a prévia, ela some em vez de abrir outra linha */
 .pv2{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;transition:opacity .25s}.op>.cth .pv2{opacity:0}
 .cb svg{flex:none;width:11px;height:11px;fill:none;stroke:var(--cn);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .3s var(--e)}.op>.cth svg{rotate:90deg}
 .cth:hover{background:color-mix(in oklab,var(--c1),var(--cn) 9%)}
-.cth .cap{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.cth .p{font-weight:600}
+.cth .cap{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}.cth .p{font-weight:600}
 .cth .ic{position:relative;z-index:2;color:inherit;padding:2px}
 .ct>.warn{padding:0 10px}.over>.cth{background:color-mix(in oklab,var(--c1),var(--bd) 35%)}.over>.cth::after{background-color:var(--bd)}
 .bdc{padding:5px 8px 8px}
-.tg{font-size:13px;color:var(--ac);white-space:nowrap}
-@media(max-width:760px){.ih{min-height:40px}.cth{min-height:46px;gap:8px;grid-template-columns:minmax(0,1fr) auto minmax(46px,auto) 24px}.pv2{display:none}.cb .n{font-size:16px}.pn{padding:0 8px 8px}.pn>h2 .mut{display:none}}
+.tg{display:inline-block;font:400 13px system-ui,sans-serif;color:var(--ac)}
+@media(max-width:760px){.ih{min-height:40px}.cth{min-height:46px;gap:8px;grid-template-columns:minmax(min(7em,30%),1fr) auto minmax(46px,auto) 24px}.pv2{display:none}.cb .n{font-size:16px}.pn{padding:0 8px 8px}.pn>h2 .mut{display:none}}
 /* menu do item: popover ancorado ao nome clicado (showPopover com source). Sem anchor positioning (Firefox), abre como folha no rodapé */
 #im{padding:5px;min-inline-size:11rem;max-inline-size:min(22rem,calc(100vw - 32px));max-block-size:min(360px,60dvh);overflow:auto;overscroll-behavior:contain;background:var(--cd);color:var(--tx);border:1px solid var(--ln);border-radius:11px;box-shadow:var(--sh);
  opacity:0;translate:0 calc(-6px*var(--m));transition-property:opacity,translate,display,overlay;transition-duration:.12s;transition-timing-function:var(--x);transition-behavior:allow-discrete}
@@ -1117,7 +1117,7 @@ const slots=x=>x.sl?`<div class=sls style="--n:${x.sl.length};--m:${Math.ceil(x.
 function lista(p,d=0){
  const item=x=>{const k='d'+x.i,o=!!F[k],n=esc(x.n);return `<div class="it${o?' op':''}" data-f=${k} data-n="i:${x.i}" style=--d:${d}><div class=ih><span class=nom><button class=ib data-a=fd data-v=${k} aria-expanded=${o}>${n}${isC(x)?'<span class=em>vazio</span>':`<b class="q an" data-o="iq_${x.i}"></b>`}</button>${slots(x)}</span><span class=p>${O('iw_'+x.i)} c</span></div>
 ${X(`<div class=det>${ARMAS.includes(x.b)?`<p class=ds data-o="wa_${x.i}"></p>`:''}${x.d?`<p class=ds>${esc(x.d)}</p>`:''}${x.fe?.length?`<p class=ds>Feitiços: ${x.fe.map(f=>spl(f.g,f.n)+` (${f.l}º)`).join(', ')}</p>`:''}<div class=act>${isC(x)?'':`<span class=stp><button data-a=qn data-v="${x.i}" aria-label="Menos ${n}">−</button><input type=number min=0 step=1 inputmode=numeric data-it="${x.i}" data-f=q value="${x.q}" aria-label="Quantidade de ${n}"><button data-a=qp data-v="${x.i}" aria-label="Mais ${n}">+</button></span>`}<button data-a=ie data-v="${x.i}">Editar</button><button data-a=rn data-v="${x.i}">Renomear</button><button data-a=mv data-v="${x.i}">Mover</button><button data-a=en data-v="${x.i}">Enviar</button>${isF(x)&&tabs().some(([k])=>k=='g')?'<button data-a=tb data-v=g>Ver na aba Magia</button>':''}<button data-a=id data-v="${x.i}" class=bad>Excluir</button></div></div>`)}</div>`};
- const caixa=x=>{const k='c'+x.i,o=!!F[k],pv=`<span class=pv2 data-o="pv_${x.i}"></span>`;return `<section class="ct${d%2?' par':''}${o?' op':''}" data-f=${k} data-n="i:${x.i}" data-ov="${x.i}" style=--d:${d}><div class=cth data-p="lp_${x.i}">${x.sl?'<span class=nom>':''}<button class=cb data-a=fd data-v=${k} aria-expanded=${o}><svg viewBox="0 0 12 12" aria-hidden=true><path d="M4 1.5 8.5 6 4 10.5"/></svg><span class=n>${esc(x.n)}</span>${x.r?`<span class=tg>−${x.r}% peso</span>`:''}${x.sl?`</button>${slots(x)}${pv}</span>`:pv+'</button>'}
+ const caixa=x=>{const k='c'+x.i,o=!!F[k],pv=`<span class=pv2 data-o="pv_${x.i}"></span>`;return `<section class="ct${d%2?' par':''}${o?' op':''}" data-f=${k} data-n="i:${x.i}" data-ov="${x.i}" style=--d:${d}><div class=cth data-p="lp_${x.i}">${x.sl?'<span class=nom>':''}<button class=cb data-a=fd data-v=${k} aria-expanded=${o}><svg viewBox="0 0 12 12" aria-hidden=true><path d="M4 1.5 8.5 6 4 10.5"/></svg><span class=n>${esc(x.n)}${x.r?` <span class=tg>−${x.r}% peso</span>`:''}</span>${x.sl?`</button>${slots(x)}${pv}</span>`:pv+'</button>'}
 <span class=cap>${O('ld_'+x.i)}${x.cap?' de '+fmt(x.cap):' c'}</span><span class=p>${O('iw_'+x.i)} c</span><button class=ic data-a=ia data-v="${x.i}" aria-expanded=false aria-label="Ações de ${esc(x.n)}">&#8943;</button></div><p class=warn data-o="lw_${x.i}"></p>${X(`<div class=bdc>${lista(x.i,d+1)}</div>`)}</section>`};
  return kids(p).map(x=>isC(x)&&kids(x.i).length?caixa(x):item(x)).join('')}
 /** Último destino escolhido em Adicionar item e última fonte em Anotar: continuam selecionados para o próximo. */
