@@ -33,15 +33,24 @@ header.sc{box-shadow:0 6px 16px -14px #0008}
 /* título como botão: mantém a aparência do texto. Desabilitado na tela inicial */
 #bt{border:0;padding:0;color:inherit;letter-spacing:inherit;text-transform:inherit}#bt[disabled]{opacity:1}
 .br span{margin-left:12px;font-size:16px;font-weight:600;letter-spacing:.01em;text-transform:none;color:var(--tx)}
+/* com ficha aberta, o título só aparece onde o topo tem espaço livre. Trocar de ficha está em Opções */
+@media(max-width:1800px){body:not(.hm) #bt{display:none}body:not(.hm) #cn{margin:0}}
+/* o nome cede espaço antes de o topo passar para duas linhas */
+@media(min-width:1000px) and (max-width:1800px){body:not(.hm) .br{flex:1 1 0;min-width:3.5em;max-width:max-content;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}body:not(.hm) nav{flex:none}body:not(.hm) #sm{margin-left:auto}body:not(.hm) .tr{margin:0}}
 nav{position:relative;display:flex;gap:2px;flex:1}
 /* largura-base de 100px e scale = largura/100: com 1px, o zoom de 130% gerava 1,3px que o navegador arredonda ao rasterizar, e o risco saía maior ou menor que a aba */
 #ti{position:absolute;left:0;bottom:0;width:100px;height:3px;background:var(--ac);transform-origin:0 0;pointer-events:none}
-/* resumo PV, CA e Carga no topo */
+/* resumo no topo: PV, CA, acertos e carga */
 #sm{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--mt);font-variant-numeric:tabular-nums}
 #sm b{color:var(--tx);font-weight:600}
 #sm b,.big>[data-o]{display:inline-block}
-@media(max-width:760px){nav,body:not(.hm) header .tr,body.hm header #mb{display:none}body:not(.hm) header #mb{display:block}header{flex-wrap:nowrap}body:not(.hm) .br{display:flex;align-items:baseline;flex:1;min-width:0}.br span{overflow:hidden;text-overflow:ellipsis}#sm{flex:none;flex-wrap:nowrap;gap:8px;font-size:12px}body:not(.hm) header{gap:10px}body:not(.hm) #bt{font-size:12.5px;letter-spacing:.06em}}
-@media(max-width:560px){body:not(.hm) #cn{display:none}}
+/* celular: as abas vão para baixo da tela (casa(), no script) com nomes curtos, e o resumo fica em colunas, com o nome sobre o valor */
+.tc{display:none}
+@media(max-width:760px){body:not(.hm) header .tr,body.hm header #mb,.tl{display:none}body:not(.hm) header #mb{display:block}header{flex-wrap:nowrap}body:not(.hm) header{gap:14px;padding-block:6px}body:not(.hm) .br{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #sm{flex:1;flex-wrap:nowrap;justify-content:space-between;gap:6px;font-size:11.5px;line-height:1.3;text-align:center;white-space:nowrap}#sm b{display:block;font-size:15px}
+ .tc{display:inline}#tb{z-index:5;flex:none;gap:0;padding:0 4px;background:var(--bg);border-top:1px solid var(--ln);view-transition-name:abas}#tb:empty{display:none}#tb button{flex:1 1 0;min-width:0;padding:13px 0;border:0;font-size:13px;line-height:1.3;white-space:nowrap}#ti{top:-1px;bottom:auto}
+ body:not(.hm) #st{bottom:60px}}
+@media(max-width:560px){body:not(.hm) .br{display:none}}
 .tr{display:flex;gap:6px;align-items:center;margin-left:auto}
 #st{view-transition-name:st;position:fixed;z-index:9;bottom:14px;left:50%;translate:-50% 0;max-width:90%;background:var(--tx);color:var(--bg);font-size:13px;padding:5px 14px;border-radius:20px;pointer-events:none;transition:opacity .2s var(--e),translate .32s var(--e)}
 #st:empty{display:none}
@@ -55,7 +64,8 @@ button[disabled]{opacity:.4;cursor:default}
 nav button,#th button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 10px}
 nav button[aria-current]{color:var(--tx)}
 /* telas de notebook: com a aba Magia, o topo cabia em duas linhas */
-@media(min-width:1000px) and (max-width:1560px){header{column-gap:10px}nav{gap:0}nav button{padding-inline:7px}#sm{column-gap:9px}#cn{max-width:8.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:1000px) and (max-width:1560px){header{column-gap:10px}nav{gap:0}nav button{padding-inline:7px}#sm{column-gap:9px}}
+@media(min-width:1000px) and (max-width:1400px){nav button{padding-inline:5px}}
 #th button[aria-pressed=true]{color:var(--tx);border-color:var(--ac)}
 .pri{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
 .pri:hover{color:var(--on);border-color:var(--ac);filter:brightness(1.1)}
@@ -64,7 +74,7 @@ nav button[aria-current]{color:var(--tx)}
 .ic{border:0;padding:2px 6px;line-height:1}
 .ic,.sm{min-block-size:24px;min-inline-size:24px}
 @media(pointer:coarse){.ic,.sm{min-block-size:32px;min-inline-size:32px}.inm{padding-block:6px}}
-.hb{border-radius:50%;width:28px;height:28px;padding:0}
+.hb{border-radius:7px;width:28px;height:28px;padding:0}
 /* menu do celular: animação do Uiverse (Cevorob/good-wolverine-51, licença MIT) reduzida com zoom ao tamanho do título, num botão no lugar do checkbox oculto. O padding aumenta a área de toque */
 #mb{display:none;margin-left:auto;padding:8px;border:0;transition:none}
 #mb i{position:relative;display:block;width:40px;height:30px;zoom:.45}
@@ -74,14 +84,13 @@ nav button[aria-current]{color:var(--tx)}
 #mb[aria-expanded=true] span:nth-child(2){width:0;opacity:0}
 #mb[aria-expanded=true] span:nth-child(3){transform:rotate(-45deg);top:28px;left:5px}
 /* página do menu: fica sob o topo e cobre a aba, que continua montada por baixo e volta igual ao fechar */
-#mn{position:fixed;inset:0;z-index:4;display:grid;align-content:start;gap:6px;padding:calc(var(--hh) + 12px) 16px 24px;overflow:auto;overscroll-behavior:contain;background:var(--bg);transition:opacity .2s var(--e),translate .34s var(--e)}
+#mn{position:fixed;inset:0;z-index:4;display:grid;align-content:start;gap:6px;padding:calc(var(--hh) + 12px) 16px 72px;overflow:auto;overscroll-behavior:contain;background:var(--bg);transition:opacity .2s var(--e),translate .34s var(--e)}
 #mn{transition-property:opacity,translate,display;transition-behavior:allow-discrete;view-transition-name:mn}
 #mn[hidden]{opacity:0;translate:0 calc(-8px*var(--m));transition-duration:.15s;transition-timing-function:var(--x)}
 @starting-style{#mn{opacity:0;translate:0 calc(-8px*var(--m))}}
 @keyframes vin{from{opacity:0;translate:calc(24px*var(--m)) 0}}@keyframes vout{to{opacity:0;translate:calc(-24px*var(--m)) 0}}
 ::view-transition-new(mn){animation:vin .3s var(--e)}::view-transition-old(mn){animation:vout .15s var(--x)}
 #mn button{padding:11px 14px;font-size:16px;text-align:center;background:var(--cd)}
-#mn [aria-current]{color:var(--tx);border-color:var(--ac)}
 #mn>#opx{display:contents}#mn .dh{display:none}
 /* títulos de seção: só no menu do celular, o diálogo de opções do desktop não os mostra */
 .mh{margin:14px 0 2px;text-align:center}#op .mh,#mn hr{display:none}
@@ -180,7 +189,8 @@ textarea.t2{min-block-size:2lh}
 .id .big{color:var(--ac)}
 @media(max-width:900px){.id{grid-template-columns:1fr 1fr}.id .w2{grid-column:span 2}.id .nl{grid-column:span 2;display:flex;align-items:baseline;gap:8px}}
 .f{display:grid;gap:2px;align-content:start;min-width:0}
-.xp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.xpd{position:absolute;top:0;right:calc(50% + 12px);font:600 17px/1.7 var(--sf);color:var(--ac);text-shadow:0 0 5px var(--bg),0 0 5px var(--bg);pointer-events:none}.xpd.ax{right:10px}.xpd.bad{color:var(--bd)}
+.xp{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 /* + XP sem as setas de aumentar e diminuir */
 [data-ax]{appearance:textfield}
 [data-ax]::-webkit-inner-spin-button,[data-ax]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -416,7 +426,7 @@ dialog[open]{opacity:1;translate:0;scale:1;transition-duration:.2s,.34s,.34s;tra
 dialog::backdrop{background:#0000;transition:background-color .15s var(--x)}
 dialog[open]::backdrop{background:#000a;transition-duration:.2s;transition-timing-function:var(--e)}
 @starting-style{dialog[open]{opacity:0;translate:0 calc(12px*var(--m));scale:calc(1 - .04*var(--m))}dialog[open]::backdrop{background:#0000}}
-/* shortcut: a saída animada só existe onde há overlay (Chrome, Edge). No Safari e no Firefox o diálogo some na hora, sem pular de lugar. Animar lá exigiria interceptar cada forma de fechar */
+/* shortcut: a saída animada por display só existe onde há overlay (Chrome, Edge). O Firefox usa visibility (bloco no fim da folha). No Safari o diálogo some na hora, sem pular de lugar */
 @supports(overlay:auto){dialog{transition-property:opacity,translate,scale,display,overlay;transition-behavior:allow-discrete}dialog::backdrop{transition-property:background-color,display,overlay;transition-behavior:allow-discrete}}
 .dh{display:flex;align-items:center;gap:8px;position:sticky;top:-14px;z-index:2;background:var(--cd);padding:8px 0;margin:-8px 0 6px}
 .dh b{flex:1;font-family:var(--sf);font-size:18px;font-weight:600}
@@ -493,19 +503,28 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 #hp li,#hp p{font-size:14px;color:var(--mt)}
 #hp ul{padding-left:1.2em}
 [hidden]{display:none!important}
-@media print{body{display:block;height:auto;overflow:visible}main{overflow:visible}header,#mn,.ad,.nfs,.nft,.pgl,.rb,.act,button{display:none!important}button:is(.fh,.ib,.cb),select>button{display:flex!important}.fh::after{display:none}.nbk,.bkw{display:block!important;height:auto!important}.x{grid-template-rows:1fr!important;opacity:1!important;visibility:visible!important}.rz{display:none!important}body{background:#fff}.cd{break-inside:avoid}.pg+.pg{break-before:page}textarea{max-block-size:none}}
+@media print{body{display:block;height:auto;overflow:visible}main{overflow:visible}header,#mn,#tb,.ad,.nfs,.nft,.pgl,.rb,.act,button{display:none!important}button:is(.fh,.ib,.cb),select>button{display:flex!important}.fh::after{display:none}.nbk,.bkw{display:block!important;height:auto!important}.x{grid-template-rows:1fr!important;opacity:1!important;visibility:visible!important}.rz{display:none!important}body{background:#fff}.cd{break-inside:avoid}.pg+.pg{break-before:page}textarea{max-block-size:none}}
 .f3{grid-template-columns:repeat(3,minmax(0,1fr))}#ief>.f,#ief>.fg{margin-bottom:9px}#ief textarea{min-block-size:3lh}#ief .rf .fg{padding-top:2px}#ief [data-a=ic]{margin-right:auto}#ief .fa button{white-space:nowrap}
+/* Firefox e LibreWolf: número sem as setas sempre visíveis, lista suspensa com a seta e a altura dos outros campos, e saída animada dos diálogos e do menu.
+   O Firefox não anima display:none, então aqui eles fecham por visibility e continuam no mesmo lugar */
+@supports(-moz-appearance:none){
+input[type=number]{appearance:textfield}
+select{appearance:none;min-height:calc(1.45em + 10px);padding-right:26px;background:var(--in) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 9px center/12px;cursor:pointer}
+dialog{display:block;position:fixed;inset:0;z-index:20;visibility:hidden;pointer-events:none;transition:opacity .15s var(--x),translate .15s var(--x),scale .15s var(--x),visibility 0s .15s}
+dialog[open]{visibility:visible;pointer-events:auto;transition:opacity .2s var(--e),translate .34s var(--e),scale .34s var(--e)}
+#mn[hidden]{display:grid!important;visibility:hidden;pointer-events:none;transition:opacity .15s var(--x),translate .15s var(--x),visibility 0s .15s}
+}
+@media print{dialog,#mn{display:none!important}}
 </style>
 </head>
 <body class=hm>
 <header>
 <div class=br><button id=bt data-a=hm title="Trocar de ficha" disabled>Arden Vul</button><span id=cn></span></div>
 <nav id=tb aria-label=Abas></nav>
-<div id=sm class=ns><span>PV <b data-o=pvt></b></span><span>CA <b data-o=ca></b></span><span>Carga <b data-o=we></b></span></div>
+<div id=sm class=ns><span>PV <b data-o=pvt></b></span><span>CA <b data-o=ca></b></span><span title="Corpo a corpo">CaC <b data-o=cac></b></span><span title="À distância">Dist <b data-o=dis></b></span><span>Carga <b data-o=ptc></b></span></div>
 <div class=tr>
-<button data-a=un class="ns hb" title="Desfazer (Ctrl+Z)" aria-label=Desfazer>&#8630;</button>
+<button data-a=un class=hb title="Desfazer (Ctrl+Z)" aria-label=Desfazer>&#8630;</button>
 <button data-a=op>Opções</button>
-<button data-a=hp class=hb title=Ajuda aria-label=Ajuda>?</button>
 </div>
 <button id=mb data-a=mn aria-label=Menu aria-expanded=false aria-controls=mn><i><span></span><span></span><span></span></i></button>
 </header>
@@ -529,6 +548,7 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 <hr>
 <p class="mh lb ns">Ficha</p>
 <button data-a=mx class=ns></button>
+<button data-a=hp>Ajuda</button>
 <button data-a=hm class=ns>Trocar de ficha</button>
 <button data-a=xs class=ns>Excluir ficha deste navegador</button>
 </div></dialog>
@@ -740,7 +760,7 @@ const Dz=(()=>{const {esc}=Fb,$i=id=>document.getElementById(id),RM=matchMedia('
 <form id=dzf class=dz-f><input name=x aria-label="Fórmula dos dados" placeholder="ex.: 2d6+3, 4d6k3, d20 ataque" autocomplete=off spellcheck=false><button class="${c.pri}">Rolar</button></form>
 <div class=dz-k>${[2,4,6,8,10,12,20,100].map(s=>`<button type=button class="${c.btn}" data-dz=d${s}>d${s}</button>`).join('')}</div><p class=dz-w id=dzw></p></section>
 <section class="${c.card}"><h3 class=dz-t>Histórico <small id=dzs></small></h3><ol class=dz-h id=dzh></ol><button type=button class="${c.btn} dz-more" data-dz=+ hidden>Mostrar mais antigas</button></section>
-<details class="${c.card} dz-help"><summary>Comandos</summary><dl>${HELP.map(([a,b])=>`<dt><code>${a.split(' · ').join('</code> <code>')}</code></dt><dd>${b}</dd>`).join('')}</dl><p>Dados riscados foram descartados.</p></details></div>`};
+<details class="${c.card} dz-help"><summary>Comandos</summary><div><dl>${HELP.map(([a,b])=>`<dt><code>${a.split(' · ').join('</code> <code>')}</code></dt><dd>${b}</dd>`).join('')}</dl><p>Dados riscados foram descartados.</p></div></details></div>`};
  document.addEventListener('submit',e=>{if(e.target.id!='dzf')return;e.preventDefault();roll(e.target.x.value)});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-dz]');if(!b)return;if(b.dataset.dz=='+'){lim+=200;hist()}else roll(b.dataset.dz)});
  return {cfg,view,mount,post,anim,d,calc:evalAll}})();
@@ -879,7 +899,7 @@ const CATR=[
 ['Cadeado & Chave',200,10],['Cera de Abelha [50g]',100,1],['Cinzel',10,5],['Cobertor',10,20],['Cola para Madeira e Couro (473ml)',100,10],['Corda (50\') [15m]',10,100,'Aguenta até 3 humanoides médios (210 kg)'],
 ['Corrente de Ferro (10\') [3m]',300,100],['Cravo de Ferro',10,2,'Emperra portas, entre outros usos'],['Dado de 6 lados',10,1],['Escada de corda (10\') [3m]',50,60],['Espelho Pequeno (Aço)',100,5],['Estaca de Madeira',10,1],
 ['Estrepes (Algibeira com 5 Unid.)',30,5,'Podem causar sangramento'],['Ferramentas de Ladrão',250,10],['Fole (pequeno)',50,5],['Gancho de Escalada',250,25,'Arpéu, pode servir de âncora'],['Giz (1 peça)',10,0],
-['Graxa (50g)',10,1],['Grelha (30 cm do chão)',100,10],['Grimório em Branco',150,20,'Repõe um grimório perdido'],['Imã (pequeno)',500,5],['Lente',80,1],['Limalha de Ferro',30,5],['Lona',20,50,'Abrigo improvisado impermeável'],
+['Graxa (50g)',10,1],['Grelha (30 cm do chão)',100,10],['Grimório em Branco',150,200,'Repõe um grimório perdido'],['Imã (pequeno)',500,5],['Lente',80,1],['Limalha de Ferro',30,5],['Lona',20,50,'Abrigo improvisado impermeável'],
 ['Luneta',10000,10,'Dobra a distância de visão'],['Marreta (duas mãos)',50,50],['Martelo',20,20],['Maço de cartas',10,0],['Papel (Folha)',10,1],['Pedra de Amolar',20,5],['Pena de Escrita',10,0],
 ['Pergaminho (Folha)',50,2,'Maior e mais resistente que o papel'],['Picareta',30,40],['Prisma de vidro',50,1],['Pá',20,30],['Pé-de-Cabra',100,30,'Força portas e outros objetos'],['Rede',50,30,'Rede de cordas de 2×2 m com pesos'],
 ['Roldana',50,5],['Saco de Dormir',10,20],['Sela e Rédeas',250,10],['Serrote',50,5],['Sino Pequeno',10,5],['Símbolo Sagrado',250,5],['Tenda',50,40,'Abriga até duas pessoas, 20 minutos para armar'],
@@ -984,7 +1004,7 @@ function derive(){const c=C(),D={},L=lvl(),i=L-1,m={};AT.forEach(([k])=>m[k]=mod
  // peso
  S.it.forEach(x=>{D['iw_'+x.i]=fmt(eff(x));D['iq_'+x.i]=x.q==1?'':'×'+fmt(x.q);if(isC(x)){D['pv_'+x.i]=kids(x.i).map(y=>y.n+(y.q==1?'':' ×'+fmt(y.q))).join(', ');const l=load(x.i);D['ld_'+x.i]=fmt(l);D['lp_'+x.i]=x.cap?pct(l,x.cap):0;D['lw_'+x.i]=x.cap&&l>x.cap?'Excede a capacidade em '+fmt(l-x.cap)+' c':''}});
  const T=load('corpo'),k=PC.findIndex(v=>T<=v);
- D.pt=fmt(T);D.wc=k<0?'—':'ABCD'[k];D.wk=k;D.we=k<0?'Imóvel':'ABCD'[k];D.wp=pct(T,PC[3]);D.lw_corpo=T>PC[3]?'Excede o máximo da classe D em '+fmt(T-PC[3])+' c':'';
+ D.pt=fmt(T);D.ptc=D.pt+'c';D.wc=k<0?'—':'ABCD'[k];D.wk=k;D.we=k<0?'Imóvel':'ABCD'[k];D.wp=pct(T,PC[3]);D.lw_corpo=T>PC[3]?'Excede o máximo da classe D em '+fmt(T-PC[3])+' c':'';
  D.wn=k<0?`Acima de ${fmt(PC[3])} c, não é possível explorar nem viajar`:`Cabem ${fmt(PC[k]-T)} c até ${k<3?'a classe '+'ABCD'[k+1]:'o limite'}`;
  PC.forEach((v,j)=>{const a=PC[j-1]||0;D['rg'+j]=pct(T-a,v-a);D['wk'+j]=j==k});
  [D.mr,D.mt,D.mh,D.me]=MV[D.we]||['0 m','0 m','—','—'];
@@ -1276,7 +1296,7 @@ const nPg=()=>{const p=nP();return !p?'<button class="vb sm" data-a=nvb>Páginas
 ${ned?`<div class=mk role=toolbar aria-label=Formatação>${MK.map(([k,h,n])=>`<button data-mk=${k} title="${n}" aria-label="${n}">${h}</button>`).join('')}</div><textarea class=nta data-nb=b aria-label="Texto da página" placeholder="Sessões, pistas, contatos… Aceita Markdown.">${esc(p.b)}</textarea>`:`<div class=nv data-ndb>${md(p.b)||'<p class=em>Página vazia.</p>'}</div>`}`};
 function notes(){return `<div class="nbk${F.nr?' rd':''}${S?'':' hs'}${nfl&&nP()?' fl':''}">${S?'':'<button class=bkh data-a=hm>Voltar ao início</button>'}<div class=nfs role=group aria-label=Pastas>${nBl()}</div>
 <div class=bk><div class=bkw><section class=pgl aria-label=Páginas>${nLi()}</section><section class=pgr aria-label=Anotação>${nPg()}</section></div></div>
-<div class=nft><span id=nre>${nres()}</span><button class=sm data-a=un>Desfazer</button><button class=sm data-a=nex>Exportar</button><button class=sm data-a=nim>Carregar</button></div></div>`}
+<div class=nft><span id=nre>${nres()}</span><button class=sm data-a=nex>Exportar</button><button class=sm data-a=nim>Carregar</button></div></div>`}
 /** Troca de página ou pasta sem redesenhar o caderno: a folha da direita vira e, no celular, o livro desliza até ela. */
 function nshow(l,d=1){if(l){$('.nfs').innerHTML=nBl();$('.pgl').innerHTML=nLi()}else{const a=nP();$$('.pr').forEach(e=>{const o=e.dataset.v==a?.i;e.classList.toggle('on',o);o?e.querySelector('.prb').setAttribute('aria-current',true):e.querySelector('.prb').removeAttribute('aria-current')})}
  const g=$('.pgr');g.innerHTML=nPg();g.scrollTop=0;$('.nbk').classList.toggle('rd',!!F.nr);if(!FSZ)$$('.nta').forEach(grow);fsave();
@@ -1306,7 +1326,7 @@ async function nact(a,v,t,e){const [ty,i]=String(v||'').split(':'),R=()=>{nsave(
  if(a=='nrn'){const x=ty=='f'?N.f.find(f=>f.i==i):nWho(i)?.p.find(p=>p.i==i),k=ty=='f'?'n':'t';if(!x)return true;const n=(await ask('Novo nome',x[k],'Renomear'))?.trim();if(n&&n!=x[k]){nmark();x[k]=n;R()}return true}
  if(a=='nup'||a=='ndn'){const A=ty=='f'?N.f:nWho(i).p,k=A.findIndex(x=>x.i==i),n=k+(a=='nup'?-1:1);if(n<0||n>=A.length)return true;nmark();A.splice(n,0,A.splice(k,1)[0]);R();return true}
  if(a=='nxx'){if(ty=='f'){const f=N.f.find(f=>f.i==i),n=f.p.length;if(n&&!await ask(`Excluir a pasta "${f.n}" com ${n} página${n>1?'s':''}?`,null,'Excluir'))return true;await gone($(`[data-n="nf:${i}"]`));nmark();N.f=N.f.filter(x=>x!=f)}
-  else{await gone($(`[data-n="np:${i}"]`));nmark();const f=nWho(i);f.p=f.p.filter(p=>p.i!=i);F.nr=0}ned=false;R();ok('Excluída. Desfazer fica abaixo do livro');return true}
+  else{await gone($(`[data-n="np:${i}"]`));nmark();const f=nWho(i);f.p=f.p.filter(p=>p.i!=i);F.nr=0}ned=false;R();ok('Excluída · ↶ desfaz');return true}
  if(a=='nex'){$('#iot').textContent='Exportar anotações';$('#iob').innerHTML='<button data-a=ndl>Salvar arquivo .json (para carregar de novo)</button><button data-a=ntx>Salvar texto .md (para ler em outro programa)</button>';$('#io').showModal();return true}
  if(a=='ndl'){N.bk=Date.now();nsave();baixa(JSON.stringify(N,null,1),'anotacoes-arden-vul.json','application/json');if(!S&&tab!='n')render();ok('Anotações exportadas');return true}
  if(a=='ntx'){baixa(nmd(),'anotacoes-arden-vul.md','text/markdown');ok('Anotações exportadas');return true}
@@ -1550,7 +1570,7 @@ ${k=='p'?'<button class=sm data-a=mpc>Carregar arquivo</button>':''}${X.length?`
  return {vista,depois,act,importa,desenha,le,js,grava:fecha=>cur&&(cur.t||fecha&&cur.k=='c')&&grava(cur,fecha&&2),desfaz:()=>host?.querySelector('[data-testid=button-undo],.undo-button-container button')?.click()}})();
 
 function help(){return `<div class=dh><b>Como usar a ficha</b><button class="ic hb" data-a=cx aria-label=Fechar autofocus>&#10005;</button></div>
-<h3>Salvar e carregar</h3><ul><li>Com o salvamento automático ligado (padrão), a ficha fica guardada neste navegador e aparece na tela inicial.</li><li><b>Exportar ficha</b>, em Opções, salva um arquivo .json ou copia o código da ficha para mandar no chat do grupo. Guarde um dos dois: é o backup e o jeito de levar a ficha para outro aparelho. <b>Carregar ficha</b> abre o arquivo ou o código colado.</li><li>Com uma ficha aberta, tocar em ARDEN VUL no topo troca de ficha.</li><li>Limpar os dados do navegador apaga as fichas que não foram exportadas. O Safari faz isso sozinho após 7 dias sem visitar o site. A tela inicial mostra quando cada ficha foi exportada pela última vez.</li><li>Títulos com seta abrem e fecham os detalhes do bloco. Fechado, o bloco mostra só o resumo. Todos começam fechados, e a ficha lembra a escolha neste navegador.</li><li>No celular, dentro da ficha, as abas, Desfazer, Tela cheia, Ajuda e as opções ficam no menu, à direita do topo. O X volta da ajuda para o menu e do menu para a aba.</li><li><b>&#8630;</b> no topo (Desfazer, no menu do celular) ou Ctrl+Z desfaz a última alteração. Exclusões de item e feitiço podem ser desfeitas.</li><li>Em <b>Opções</b> há três temas: Preto, Cinza e Branco. Auto segue o aparelho.</li><li>Recarregar a página reabre a mesma ficha e aba. O botão Voltar do navegador volta para a aba anterior.</li></ul>
+<h3>Salvar e carregar</h3><ul><li>Com o salvamento automático ligado (padrão), a ficha fica guardada neste navegador e aparece na tela inicial.</li><li><b>Exportar ficha</b>, em Opções, salva um arquivo .json ou copia o código da ficha para mandar no chat do grupo. Guarde um dos dois: é o backup e o jeito de levar a ficha para outro aparelho. <b>Carregar ficha</b> abre o arquivo ou o código colado.</li><li><b>Trocar de ficha</b>, em Opções, volta à tela inicial.</li><li>Limpar os dados do navegador apaga as fichas que não foram exportadas. O Safari faz isso sozinho após 7 dias sem visitar o site, e o LibreWolf, ao fechar: nele, clique no escudo da barra de endereço e ative a opção de sempre guardar os dados deste site. A tela inicial mostra quando cada ficha foi exportada pela última vez.</li><li>Títulos com seta abrem e fecham os detalhes do bloco. Fechado, o bloco mostra só o resumo. Todos começam fechados, e a ficha lembra a escolha neste navegador.</li><li>No celular, as abas ficam embaixo da tela. Desfazer, Tela cheia, Ajuda e as opções ficam no menu, à direita do topo. O X volta da ajuda para o menu e do menu para a aba.</li><li><b>&#8630;</b> no topo (Desfazer, no menu do celular) ou Ctrl+Z desfaz a última alteração. Exclusões de item e feitiço podem ser desfeitas.</li><li>Em <b>Opções</b> há três temas: Preto, Cinza e Branco. Auto segue o aparelho.</li><li>Recarregar a página reabre a mesma ficha e aba. O botão Voltar do navegador volta para a aba anterior.</li></ul>
 <h3>Criação</h3><ul><li>Os atributos são digitados ou rolados com <b>Rolar 3d6 para todos</b>, que pede o nome do jogador, rola os seis de uma vez e entra no histórico da aba Dados. Essa rolagem só pode ser feita uma vez por ficha nova e os valores não mudam. Nível, PV máximo, acerto, salvaguardas, CA, idiomas, capangas e classe de peso são calculados.</li><li>O personagem começa com 20 ciclos de prata. Cada classe tem três kits (subterrâneo, ermos e situações gerais), e o troco vai para o saco. <b>Sem kit</b> entrega as moedas para comprar tudo no Inventário. O Símbolo Sagrado do Clérigo e os 2 pergaminhos do Mago são itens de classe, fora do orçamento.</li><li>A classe Andarilho saiu da criação. As fichas que já a têm continuam com ela.</li><li>O nível sobe sozinho quando a experiência alcança a tabela, e o PV atual recebe o aumento do PV máximo. O campo <b>+ XP</b> soma ao total.</li><li>As armas no Corpo mostram o acerto, sem os bônus positivos quando não há proficiência.</li></ul>
 <h3>Inventário</h3><ul><li><b>Corpo</b> guarda armas, armaduras, anéis, colares, e também mochilas, sacos e bolsas de cinto vestidos. O limite é ${fmt(PC[3])} c.</li><li>Contêineres ficam um dentro do outro. O cabeçalho dourado abre e fecha o conteúdo, e a linha na base mostra quanto da capacidade está ocupada. Vazio, o contêiner aparece como um item comum. Um contêiner especial pode ter redução de peso: o conteúdo pesa menos para quem o carrega.</li><li>Arraste a linha de um item para mudar a ordem ou para dentro de outro contêiner, até recolhido. No toque, segure a linha por um instante antes de arrastar. No teclado, Alt com seta para cima ou para baixo muda a ordem. Arrastar leva a pilha inteira, e <b>Mover</b> pergunta quantas.</li><li>Toque num item para ver a descrição, mudar a quantidade, <b>Editar</b>, <b>Renomear</b>, <b>Mover</b> ou <b>Excluir</b>. Nos contêineres com conteúdo, as ações ficam no <b>&#8943;</b>. Com mais de uma unidade, a ficha pergunta quantas mover. Contêineres levam o conteúdo junto.</li><li><b>Adicionar item</b> fica acima de Guardado fora e mantém o local escolhido para o próximo item.</li><li><b>Guardado fora</b> serve para o baú do ponto seguro, um quarto ou o banco. Nada ali conta no peso.</li><li>A classe de peso (A a D) vem da soma de tudo o que está com o personagem e define o movimento.</li><li><b>Comprar</b> adiciona o item e desconta o preço un. (em prata) vezes a quantidade das moedas carregadas, no valor exato quando dá. Se faltar troco, usa uma moeda maior e o troco volta em ouro, prata e cobre no mesmo contêiner dela. O preço vem do comércio e pode ser alterado. <b>Adicionar</b> ignora o preço. Moedas do mesmo tipo no mesmo lugar viram uma pilha só.</li><li>Armas de disparo no Corpo mostram a munição carregada: pedras, flechas ou virotes.</li><li><b>Editar</b> muda nome, quantidade, peso por unidade, slots, local e descrição, e transforma o item em contêiner. Em <b>Arma, proteção ou moeda</b> ficam o tipo-base, a CA e a moeda. O tipo-base mantém uma arma, munição ou armadura renomeada (ex.: Espada do avô) na proficiência, no acerto e na contagem de munição.</li><li><b>Slots</b> são quadrados para marcar cargas, doses ou usos, até 100 por item. Aparecem à direita do nome e são marcados com um toque. Numa pilha, marcar um slot separa uma unidade. Sem marcas, ela volta para a pilha.</li><li><b>Copiar código</b>, na edição, gera um texto para colar na ficha de outro jogador com <b>Colar código</b>.</li></ul>
 <h3>Magia</h3><ul><li>A aba aparece para Mago e Clérigo. As outras classes podem ligá-la em <b>Opções</b> e definir lista arcana e/ou divina, espaços de feitiço por nível e divindade. O Feitiço Representante é só do Clérigo.</li><li>Cada feitiço decorado ocupa um espaço do próprio nível. O mesmo feitiço pode ser decorado mais de uma vez. Conjurar remove o feitiço da mente.</li><li><b>Grimórios e pergaminhos</b> reúne os feitiços escritos nos itens do inventário que têm grimório ou pergaminho no nome. <b>Anotar</b> escreve um feitiço num deles. Decorar mantém o texto. Conjurar lendo apaga o texto, e um grimório pode soltar os outros feitiços em cadeia. Um pergaminho chamado <b>Pergaminho: Sono</b> já entra com o feitiço.</li><li><b>Novo feitiço</b>, no fim de cada lista, cria um feitiço desta ficha. Ele aparece no nível escolhido e pode ser decorado. O ✕ ao lado do nome o exclui.</li><li>O nome de cada feitiço abre a página dele no Notion. <b>Novo ritual</b> zera os usos do Feitiço Representante.</li></ul>
@@ -1559,24 +1579,25 @@ function help(){return `<div class=dh><b>Como usar a ficha</b><button class="ic 
 <h3>Dados</h3><ul><li>A aba <b>Dados</b> rola com os comandos do Rollem (lista em Comandos, na própria aba). Cada rolagem aparece na hora para todos os jogadores e o mestre, com o nome do jogador e do personagem.</li><li>O histórico fica guardado por 30 dias. Preencha Jogador(a) na aba Personagem para as rolagens saírem com o seu nome.</li></ul>
 <h3>Mestre</h3><ul><li>Com a ficha aberta, ela vai para o mestre a cada alteração e uma vez por minuto, sem as anotações. Os outros jogadores não a veem.</li><li>O mestre pode mudar PV e itens, com os slots. A mudança chega na hora com a ficha aberta, ou quando você abrir a ficha de novo, e ↶ desfaz.</li><li>Uma ficha sem sinal há 1 dia sai do servidor. Abrir a ficha envia de novo.</li></ul>`}
 
-function tabs(){return [['p','Personagem'],['i','Inventário'],...(C().mg||S.mx.on?[['g','Magia']]:[]),['c','Classe'],['n','Anotações'],['m','Mapas'],['r','Dados']]}
+function tabs(){return [['p','Personagem','Pers.'],['i','Inventário','Itens'],...(C().mg||S.mx.on?[['g','Magia']]:[]),['c','Classe'],['n','Anotações','Notas'],['m','Mapas'],['r','Dados']]}
 const VIEWS={p:pers,i:inv,g:mag,c:cls,n:notes,m:()=>Mp.vista(),r:()=>Dz.view().replace('<details ',`<details ${dk('dz')} `)};
-const tbh=()=>tabs().map(([k,n])=>`<button data-a=tb data-v=${k}${tab==k?' aria-current=page':''}>${n}</button>`).join('');
-/** Menu do celular: página sobre a aba atual. v 1 = menu (resumo, abas, ações e as opções, movidas do diálogo), 2 = texto de ajuda. Fechar devolve opções e ajuda aos diálogos. */
+const tbh=()=>tabs().map(([k,n,c=n])=>`<button data-a=tb data-v=${k}${tab==k?' aria-current=page':''} aria-label="${n}"><span class=tl>${n}</span><span class=tc>${c}</span></button>`).join('');
+/** Menu do celular: página sobre a aba atual. v 1 = menu (ações e as opções, movidas do diálogo), 2 = texto de ajuda. Fechar devolve opções e ajuda aos diálogos. */
 const back=()=>{$('#op').append($('#opx'));$('#hp').append($('#hpx'))};
 function mn(v){const m=$('#mn'),b=$('#mb');
  // menu ↔ ajuda com o menu aberto: troca animada. Fechar não devolve opções e ajuda na hora, para o conteúdo sair junto com a animação
- if(v&&!m.hidden&&document.startViewTransition&&!RM.matches)return document.startViewTransition(()=>mn2(v,m,b));mn2(v,m,b)}
+ if(v&&!m.hidden&&VTS&&!RM.matches)return document.startViewTransition(()=>mn2(v,m,b));mn2(v,m,b)}
 function mn2(v,m,b){if(v)back();
  if(v==2)m.replaceChildren($('#hpx'));
- else if(v){m.innerHTML=(S?'<p class="mh lb">Abas</p>'+tbh()+'<p class="mh lb">Ações</p><button data-a=un>Desfazer última alteração</button>':'')+(document.fullscreenEnabled?`<button data-a=fs>${document.fullscreenElement?'Sair da tela cheia':'Tela cheia'}</button>`:'')+'<button data-a=hp>Ajuda</button><hr>';
+ else if(v){m.innerHTML=(S?'<p class="mh lb">Ações</p><button data-a=un>Desfazer última alteração</button>':'')+(document.fullscreenEnabled?`<button data-a=fs>${document.fullscreenElement?'Sair da tela cheia':'Tela cheia'}</button>`:'')+'<hr>';
   m.append($('#opx'));opt();if(S)out();$('header').classList.remove('hd');m.style.setProperty('--hh',$('header').offsetHeight+'px')}
  else if(m.contains(document.activeElement))b.focus();
  m.scrollTop=0;m.hidden=!v;b.setAttribute('aria-expanded',!!v);$('#m').inert=!!v}
-const VTS=!!document.startViewTransition;let vd=1;
+// Firefox: guardar a imagem da página inteira a cada troca de aba prendia a tela por 60 a 85 ms. Lá a tela nova entra pela animação de render(), e a transição nativa fica só para o tema
+const VTS=!!document.startViewTransition&&!CSS.supports('-moz-appearance','none');let vd=1;
 /** Troca de tela animada: a antiga sai enquanto a nova entra. d: 1 avança, -1 volta, 0 só esmaece, usado no tema. Sem suporte, render() anima a entrada. f roda depois, use await vt() para esperar. */
 let vk=0;
-function vt(f,d=1){vd=d;if(!VTS||RM.matches)return f();const h=document.documentElement;h.style.setProperty('--vd',d);h.classList.toggle('tm',!d);const t=document.startViewTransition(f);t.ready.catch(()=>{});const k=++vk;t.finished.catch(()=>{}).then(()=>k==vk&&h.classList.remove('tm'));return t.updateCallbackDone}
+function vt(f,d=1){vd=d;if(!document.startViewTransition||d&&!VTS||RM.matches)return f();const h=document.documentElement;h.style.setProperty('--vd',d);h.classList.toggle('tm',!d);const t=document.startViewTransition(f);t.ready.catch(()=>{});const k=++vk;t.finished.catch(()=>{}).then(()=>k==vk&&h.classList.remove('tm'));return t.updateCallbackDone}
 /** Guarda onde está cada linha [data-n]. A função devolvida, chamada depois de redesenhar, desliza cada uma do lugar antigo ao novo e faz a linha nova entrar. */
 function flip(){if(RM.matches)return()=>{};const P=new Map([...$$('#m [data-n]')].map(e=>[e.dataset.n,e.getBoundingClientRect()]));
  return()=>{const M=new Map();$$('#m [data-n]').forEach(e=>{const a=P.get(e.dataset.n),b=e.getBoundingClientRect(),z=b.width/e.offsetWidth||1,u=M.get(e.parentElement.closest('[data-n]'))||[0,0];
@@ -1585,7 +1606,7 @@ function flip(){if(RM.matches)return()=>{};const P=new Map([...$$('#m [data-n]')
   const x=a.left-b.left,y=a.top-b.top,dx=(x-u[0])/z,dy=(y-u[1])/z;M.set(e,[x,y]);if(Math.abs(dx)+Math.abs(dy)>1)e.animate({translate:[`${dx}px ${dy}px`,'0 0']},{duration:380,easing:E})})}}
 function render(){arFim();
  cbClose();mn(0);if($('#im').matches(':popover-open'))$('#im').hidePopover();cmdSub();
- const nh=!S&&(tab=='n'||tab=='m');$('#bt').disabled=!S&&!nh;document.body.classList.toggle('hm',!S);
+ const nh=!S&&(tab=='n'||tab=='m');$('#bt').disabled=!S&&!nh;$('.tr [data-a=un]').hidden=!S&&tab!='n';document.body.classList.toggle('hm',!S);
  if(S&&!tabs().some(t=>t[0]==tab))tab='p';
  const key=S||nh?tab:'inicio',mv=rt==key?flip():null;let D;
  if(S){$('#tb').innerHTML=tbh()+'<span id=ti aria-hidden=true></span>';ind(1);lv0=lvl();pm0=C().pv[lv0-1];D=derive()}else{$('#tb').innerHTML='';$('#cn').textContent=nh?tab=='n'?'Anotações':'Mapas':'';ip=null}
@@ -1595,6 +1616,15 @@ function render(){arFim();
 /** Barra sob a aba ativa. a: desliza da posição anterior até a nova. */
 function ind(a){const b=$('#tb [aria-current]'),i=$('#ti');if(!b)return;const n=[b.offsetLeft,b.offsetWidth];i.style.translate=n[0]+'px 0';i.style.scale=n[1]/100+' 1';
  if(a&&ip&&ip+''!=n+''&&!RM.matches)i.animate({translate:[ip[0]+'px 0',n[0]+'px 0'],scale:[ip[1]/100+' 1',n[1]/100+' 1']},{duration:340,easing:E});ip=n}
+/** Mudança de XP, depois do redesenho: a diferença sobe do campo usado (ax: + XP), o total conta de x0 até o valor novo e a barra sai de onde estava. A: derive() de antes. Ao mudar de nível, a barra passa pelo fim da faixa e o nível salta. */
+function xpAnim(x0,A,ax){const i=$('#m [data-k=xp]'),x=num(S.xp),d=x-x0,L=lvl()-A.lv;if(!d||!i)return;
+ const s=document.createElement('span'),el=ax?$('#m [data-ax]'):i,c=d<0?'var(--bd)':'var(--ac)',p0=A.xpp+'%',p1=derive().xpp+'%',[a,b]=L>0?['100%','0%']:['0%','100%'];
+ s.className='xpd'+(ax?' ax':'')+(d<0?' bad':'');s.ariaHidden=true;s.textContent=(d<0?'−':'+')+fmt(Math.abs(d));el.parentNode.append(s);
+ s.animate(RM.matches?{opacity:[1,1,0]}:{opacity:[0,1,1,0],translate:['0 0','0 -1.1em','0 -1.4em','0 -1.9em']},{duration:1300,easing:'ease-out'}).onfinish=()=>s.remove();if(RM.matches)return;
+ el.animate({borderColor:[c,'var(--ln)'],boxShadow:[`0 0 0 3px color-mix(in srgb,${c} 45%,transparent)`,'0 0 0 3px transparent']},{duration:900,easing:E});
+ $('.xp+.bar').animate(L?[{width:p0},{width:a,offset:.5},{width:b,offset:.5},{width:p1}]:[{width:p0},{width:p1}],{pseudoElement:'::after',duration:L?1100:800,easing:L?'ease-in-out':E});
+ if(L)$('.nl .big>*').animate({scale:[1,1.5,1],translate:['0 0','0 -.1em','0 0']},{duration:600,delay:500,easing:E});
+ const t0=performance.now(),q=()=>{if(!i.isConnected)return;const k=document.activeElement==i?1:Math.min(1,(performance.now()-t0)/800);i.value=Math.round(x0+d*(1-(1-k)**3));if(k<1)requestAnimationFrame(q)};q()}
 /** Atualiza os valores calculados sem redesenhar (mantém o foco ao digitar). */
 /** f: valores de uma tela recém-desenhada, sem animação de mudança. */
 function out(D=derive(),f){$$('[data-o]').forEach(e=>{const v=String(D[e.dataset.o]??''),o=e.textContent;if(v==o)return;e.textContent=v;
@@ -1785,7 +1815,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a=='fd'){const s=$(`#m [data-f="${v}"]`),o=s.classList.toggle('op');t.setAttribute('aria-expanded',o);F[v]=o;fsave();if(v=='adn'&&o)s.querySelector('[name=n]').focus({preventScroll:true});return}
  if(a=='th'){vt(()=>setth(v),0);return}
  if(a=='cb'){cbPick(v);return}
- if(a=='op'||a=='hp'){back();opt();const d=$('#'+a);d.showModal();d.firstElementChild.scrollTop=0;return}
+ if(a=='op'||a=='hp'){$('#op').close();back();opt();const d=$('#'+a);d.showModal();d.firstElementChild.scrollTop=0;return}
  if(a=='cx'){t.closest('dialog').close();return}
  if(a=='au'){auto=!auto;try{localStorage.setItem(AK,auto?'1':'0')}catch(x){}t.textContent='Salvamento automático: '+(auto?'ligado':'desligado');if(auto&&S)save(1);return}
  if(a=='sv'){save(1);return}
@@ -1827,13 +1857,15 @@ function setk(p,v){const k=p.split('.'),o=k.slice(0,-1).reduce((a,x)=>a[x],S);o[
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!S||!t.closest('main'))return;
  if(d.k)setk(d.k,t.type=='checkbox'?t.checked:t.type=='number'?(t.value===''?'':num(t.value)):t.value);
  else if(d.it){const x=byId(d.it);if(!x)return;x[d.f]=Math.max(0,num(t.value))}
- else return;mark();out();if(t.tagName=='TEXTAREA'&&!FSZ)grow(t)});
+ else return;mark();if(d.k!='xp')out();if(t.tagName=='TEXTAREA'&&!FSZ)grow(t)});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.dk;if(k){F['k:'+k]=e.target.open;fsave()}},true);
 function grow(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;if(!S)return;
  // trocar a classe: o PV atual acompanha o PV máximo da classe nova. Feitiços decorados e usos pertencem à classe e são limpos (↶ recupera)
  if(d.re!=null){if(d.k=='cl'){lvup();if(S.fe.length+S.ru){S.fe=[];S.ru=0;ok('Feitiços limpos pela troca de classe · ↶ desfaz')}mark()}render();return}
- if(d.k=='xp'||d.ax!=null){if(d.ax!=null)S.xp=Math.max(0,num(S.xp)+num(t.value));lvup();mark(1);render();return}
+ if(d.k=='xp'||d.ax!=null){const ax=d.ax!=null,x0=num(ax?S.xp:t.defaultValue),x=ax?Math.max(0,x0+num(t.value)):S.xp;S.xp=x0;const A=derive();S.xp=x;lvup();
+  // a digitação já guardou o passo anterior: o PV do nível novo entra nele, e um desfazer volta os dois
+  if(!ax)prev=JSON.stringify(S);mark(1);render();xpAnim(x0,A,ax);return}
  // 0 pergunta se remove. Vazio ou cancelado volta à quantidade de antes da digitação
  if(d.it&&d.f=='q'&&!num(t.value)){const x=byId(d.it);if(!x)return;if(t.value!==''&&await ask(`"${x.n}" chegou a 0. Remover do inventário?`,null,'Remover')){S.it=S.it.filter(y=>y!==x);mark(1);render()}else{t.value=x.q=num(t.defaultValue)||1;mark(1);out()}}});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset?.it)t.defaultValue=t.value});
@@ -1915,7 +1947,9 @@ addEventListener('afterprint',()=>S&&tab!='n'&&tab!='m'&&render());
 // Sem coordenadas, que o zoom de 130% distorce no Safari. Exigir que o toque comece no fundo evita fechar ao arrastar uma seleção de texto para fora.
 if(!('closedBy' in HTMLDialogElement.prototype))$$('dialog').forEach(d=>{let p;d.addEventListener('pointerdown',e=>p=e.target);d.addEventListener('click',e=>e.target==d&&p==d&&d.close())});
 addEventListener('resize',()=>ind());
-matchMedia('(max-width:760px)').onchange=()=>mn(0);
+/** Lugar das abas: no topo, ou embaixo da tela no celular. */
+const MQ=matchMedia('(max-width:760px)'),casa=()=>(MQ.matches?$('#m'):$('.br')).after($('#tb'));
+MQ.onchange=()=>{casa();ind();mn(0)};casa();
 // celular: ao rolar para baixo o topo sobe e deixa só o resumo, ao rolar para cima volta inteiro
 // a rolagem é do main: o topo ganha sombra quando há conteúdo por baixo
 $('#m').addEventListener('scroll',e=>{const m=e.target,h=$('header'),s=$('#sm'),y=m.scrollTop;h.classList.toggle('sc',y>0);if(Math.abs(y-sy)<8)return;
@@ -2030,6 +2064,8 @@ if(location.hash=='#test')(async()=>{const a=(c,m)=>console[c?'log':'error']((c?
   const ed=(i,o)=>{editItem(byId(i));Object.entries(o).forEach(([k,v])=>typeof v=='boolean'?$('#ief')[k].checked=v:$('#ief')[k].value=v);const y=lerItem(byId(i));$('#ie').close();return y};
   a(ed('v',{sl:3,n:'  '}).sl=='110'&&ed('v',{n:'  '}).n=='Varinha'&&ed('v',{n:'Espada'}).b=='Espada'&&ed('v',{ct:true}).cap===0,'edição: slots, nome em branco, tipo-base pelo nome e contêiner');
   S.it=[fi({i:'g',n:'Pergaminho de Sono',fe:[]})];a(ed('g',{w:1}).fe.length==0,'edição não traz de volta um texto apagado')}
+{S=fix({cl:'ladino',xp:2000,pv:2});tab='p';render();const v=(q,x)=>{const e=$(q);e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return S.xp+'/'+lvl()+'/'+S.pv+$('.xpd').textContent};
+  const x=[v('[data-ax]','500'),v('[data-k=xp]','100')];undo();a(x=='2500/2/3+500,100/1/2−2.400'&&S.xp==2500&&S.pv==3,'os dois campos de XP mudam o total e o nível, e um desfazer volta tudo '+x)}
  // assíncronos: código da ficha e importação com conflito de ts. O diálogo é respondido pelo teste e o armazenamento volta ao que era
  const s0=fix({cl:'ladino',no:'Zé',it:[{n:'Espada'}]});a((await unzip(await zip(s0))).it[0].b=='Espada','código da ficha ida e volta');
  {const k0=localStorage.getItem(LS),ak=ask;try{localStorage.setItem(LS,JSON.stringify({[s0.id]:{...s0,ts:2}}));ask=async()=>1;await imp(fix({...s0,ts:1,no:'Velha'}));
