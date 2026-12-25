@@ -263,6 +263,11 @@ details.rf>div::before{content:"";display:block;height:6px}
 .stp button{border:0;width:32px;height:28px;padding:0;color:var(--ac);font-size:18px;line-height:1}
 .stp input{width:3.2rem;border:0;background:none;padding:2px 0;text-align:center;font-weight:600;appearance:textfield}
 .stp input::-webkit-inner-spin-button{-webkit-appearance:none}
+/* slots do item: quadrados para marcar. O espaço maior a cada 5 ajuda a contar */
+.sls{display:flex;flex-wrap:wrap;gap:6px;padding:1px 10px 8px}.ct>.sls{padding-block:8px 3px}
+.sls input{appearance:none;flex:none;width:18px;height:18px;margin:0;padding:0;border:1.5px solid var(--mt);border-radius:5px;background:none;cursor:pointer;print-color-adjust:exact;transition:background-color .15s,border-color .15s,scale .2s var(--e)}
+.sls input:nth-child(5n){margin-right:6px}.sls input:hover{border-color:var(--ac)}.sls input:checked{background:var(--ac);border-color:var(--ac)}
+@media(pointer:coarse){.sls{gap:7px}.sls input{width:22px;height:22px;border-radius:6px}}
 /* contêiner com conteúdo: caixa dentro de caixa. A linha na base do cabeçalho mostra a ocupação */
 .ct{border:1px solid var(--ck);border-radius:10px;margin-top:7px;background:var(--in);overflow:clip}
 .ct.par{background:var(--cd)}
@@ -485,6 +490,7 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 #hp ul{padding-left:1.2em}
 [hidden]{display:none!important}
 @media print{body{display:block;height:auto;overflow:visible}main{overflow:visible}header,#mn,.ad,.nfs,.nft,.pgl,.rb,.act,button{display:none!important}button:is(.fh,.ih,.cb),select>button{display:flex!important}.fh::after{display:none}.nbk,.bkw{display:block!important;height:auto!important}.x{grid-template-rows:1fr!important;opacity:1!important;visibility:visible!important}.rz{display:none!important}body{background:#fff}.cd{break-inside:avoid}.pg+.pg{break-before:page}textarea{max-block-size:none}}
+.f3{grid-template-columns:repeat(3,minmax(0,1fr))}#ief>.f,#ief>.fg{margin-bottom:9px}#ief textarea{min-block-size:3lh}#ief .rf .fg{padding-top:2px}#ief [data-a=ic]{margin-right:auto}#ief .fa button{white-space:nowrap}
 </style>
 </head>
 <body class=hm>
@@ -559,25 +565,28 @@ legend{font-family:var(--sf);font-weight:600;padding-right:8px}
 <dialog id=ie closedby=any aria-labelledby=iet>
 <form id=ief>
 <div class=dh><b id=iet>Item</b><button type=button class="ic hb" data-a=cx aria-label=Fechar>&#10005;</button></div>
-<div class=fg>
-<label class=f><span class=lb>Nome</span><input name=n required></label>
-<label class=f><span class=lb>Quantidade</span><input name=q type=number min=0 step=1 inputmode=numeric></label>
-<label class=f><span class=lb>Peso por unidade (c)</span><input name=w type=number min=0 step=any inputmode=decimal></label>
-<label class=f><span class=lb>Moeda</span><select name=m><button><selectedcontent></selectedcontent></button><option value="">Não é moeda</option><option value=cc>Cobre</option><option value=cp>Prata</option><option value=ce>Electrum</option><option value=co>Ouro</option><option value=cpl>Platina</option></select></label>
-<label class=f><span class=lb>Tipo-base (arma, munição, armadura)</span><select name=b></select></label>
-<label class=f><span class=lb>Armadura: CA base</span><input name=ca type=number min=0 step=1 inputmode=numeric placeholder="ex.: 11"></label>
-<label class=f><span class=lb>Escudo: bônus de CA</span><input name=sh type=number min=0 step=1 inputmode=numeric placeholder="ex.: 1"></label>
-<label class=f><span class=lb>Local</span><select name=c></select></label>
+<label class=f><span class=lb>Nome</span><input name=n required autocomplete=off></label>
+<div class="fg f3">
+<label class=f><span class=lb>Quantidade</span><input name=q type=number min=1 step=1 required inputmode=numeric></label>
+<label class=f><span class=lb>Peso un. (c)</span><input name=w type=number min=0 step=any inputmode=decimal></label>
+<label class=f title="Quadrados para marcar no inventário: cargas, doses, usos"><span class=lb>Slots</span><input name=sl type=number min=0 max=100 step=1 inputmode=numeric placeholder=0></label>
 </div>
+<label class=f><span class=lb>Local</span><select name=c></select></label>
+<label class=f><span class=lb>Descrição e notas</span><textarea name=d></textarea></label>
 <fieldset><legend class=ck><input type=checkbox name=ct id=ict><label for=ict>É um contêiner</label></legend>
 <div class="fg xc">
 <label class=f><span class=lb>Capacidade (c), 0 = sem limite</span><input name=cap type=number min=0 step=any inputmode=decimal></label>
 <label class=f><span class=lb>Redução de peso (%)</span><input name=r type=number min=0 max=100 step=any inputmode=decimal></label>
 <label class="ck f"><input type=checkbox name=z> Não conta o próprio peso quando no corpo</label>
 </div></fieldset>
-<fieldset><legend>Descrição e notas</legend><textarea name=d></textarea></fieldset>
+<details class=rf id=iex><summary>Arma, proteção ou moeda</summary><div><div class=fg>
+<label class=f><span class=lb>Tipo-base</span><select name=b></select></label>
+<label class=f><span class=lb>CA da armadura</span><input name=ca type=number min=0 step=1 inputmode=numeric placeholder="ex.: 11"></label>
+<label class=f><span class=lb>Bônus de CA do escudo</span><input name=sh type=number min=0 step=1 inputmode=numeric placeholder="ex.: 1"></label>
+<label class=f><span class=lb>Moeda</span><select name=m><button><selectedcontent></selectedcontent></button><option value="">Não é moeda</option><option value=cc>Cobre</option><option value=cp>Prata</option><option value=ce>Electrum</option><option value=co>Ouro</option><option value=cpl>Platina</option></select></label>
+</div><p class=note>O tipo-base define proficiência, acerto e munição, mesmo com outro nome.</p></div></details>
 <p class=warn id=iew></p>
-<div class=fa><button type=button data-a=ic>Copiar código do item</button><button type=button data-a=cx>Cancelar</button><button class=pri>Salvar item</button></div>
+<div class=fa><button type=button data-a=ic>Copiar código</button><button type=button data-a=cx>Cancelar</button><button class=pri>Salvar</button></div>
 </form>
 </dialog>
 
@@ -881,7 +890,7 @@ const LNK=`[Notion](https://ardenvul.notion.site/Os-Sal-es-de-Arden-Vul-P-gina-d
 const LNK0=LNK.replace('\n','\n[Mapa dos jogadores](https://www.tldraw.com/f/hW_h-NQS2Dws7bPxgWhHl?d=v-4257.-2144.12352.6362.38P0p92nznnj80234lGKy)\n');
 
 // ===== Estado =====
-let S=null,ib=null,tab='p',dirty=false,sid,tid,auto=true,eid=null,H=[],prev='',ht=0,lv0=1,pm0=0,F={},rt=null,ip=null,sy=0;
+let S=null,ib=null,tab='p',dirty=false,sid,tid,auto=true,eid=null,inew=null,H=[],prev='',ht=0,lv0=1,pm0=0,F={},rt=null,ip=null,sy=0;
 try{auto=localStorage.getItem(AK)!='0'}catch(e){}
 try{F=JSON.parse(localStorage.getItem('av-f'))||{}}catch(e){}
 const lsRead=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}};
@@ -907,11 +916,13 @@ const feN=(f,g0='a')=>{const g=f.g=='a'||f.g=='d'?f.g:g0,n=String(f.n);return {n
 function feNome(n,d=''){const t=n.match(/^pergaminhos?\b[\s:–-]*(?:(?:de|do|da|com)\s+)?(.+)$/i)?.[1];if(!t)return null;const k=/^Feitiço arcano de 1º nível/.test(d);
  for(const g of k?'a':'ad')for(const [j,L] of SP[g].entries()){const m=L.find(x=>nrm(x)==nrm(t));if(m)return {n:m,g,l:k?1:j+1}}
  return k?{n:t,g:'a',l:1}:null}
+/** Ajusta as marcas s para n slots (0 a 100), mantendo as primeiras. s tem um algarismo por slot: 1 marcado, 0 livre. */
+const slN=(s,n)=>{n=Math.min(100,Math.max(0,Math.floor(num(n))));return s.slice(0,n).padEnd(n,'0')};
 /** Normaliza um item vindo de arquivo, código colado ou kit. */
 const cleanId=v=>String(v??'').replace(/[^\w-]/g,''); // ids vão para atributos HTML: só letras, números, _ e -
 function fi(x){const N=(v,d=0)=>Number.isFinite(+v)&&v!==''&&v!=null?+v:d,o={i:cleanId(x.i)||uid(),n:String(x.n??'Item'),q:Math.max(0,N(x.q,1)),w:Math.max(0,N(x.w)),c:cleanId(x.c)||'corpo',t:String(x.t||''),d:String(x.d||'')};
  if(x.cap!=null&&x.cap!==''){o.cap=Math.max(0,N(x.cap));o.r=Math.min(100,Math.max(0,N(x.r)));o.z=!!x.z;o.q=1}
- if(N(x.ca))o.ca=N(x.ca);if(N(x.sh))o.sh=N(x.sh);if(MO[x.m])o.m=x.m;
+ if(N(x.ca))o.ca=N(x.ca);if(N(x.sh))o.sh=N(x.sh);if(MO[x.m])o.m=x.m;const sl=String(x.sl??'').replace(/[^01]/g,'').slice(0,100);if(sl)o.sl=sl;
  if(!isC(o)){const f=Array.isArray(x.fe)?x.fe.filter(f=>f&&f.n).map(f=>feN(f)):[feNome(o.n,o.d)].filter(Boolean);if(f.length||x.fe)o.fe=f}
  // sem b (item novo ou ficha antiga), o nome do comércio vira o tipo-base. b vazio é escolha do jogador e fica
  const b=x.b??(BASE.includes(o.n)?o.n:null);if(b!=null)o.b=String(b);return o}
@@ -1076,12 +1087,14 @@ const locOpts=(x,L)=>SB+dest(x,L).map(([k,n])=>`<option value="${k}"${k==x.c?' s
 function imv(i,mv){const x=byId(i),m=$('#im');if(!x)return;m.dataset.v=i;
  m.innerHTML=mv?'<p class=lb>Mover para</p>'+dest(x).map(([k,n])=>`<button data-a=mt data-v="${k}"${k==x.c?' disabled':''}>${esc(n)}</button>`).join('')
   :(x.d?`<p class=ds>${esc(x.d)}</p>`:'')+`<button data-a=ie data-v="${i}">Editar</button><button data-a=rn data-v="${i}">Renomear</button><button data-a=mv data-v="${i}">Mover para…</button><hr><button data-a=id data-v="${i}" class=bad>Excluir</button>`}
+/** Slots de x: um quadrado por slot. */
+const slots=x=>x.sl?`<div class=sls role=group aria-label="Slots de ${esc(x.n)}">${[...x.sl].map((c,k)=>`<input type=checkbox data-a=sl data-v="${x.i}|${k}"${c=='1'?' checked':''} aria-label="Slot ${k+1}">`).join('')}</div>`:'';
 /** Itens de um local, na ordem do jogador. Contêiner vazio é uma linha comum, com conteúdo é uma caixa com a lista de dentro. d é o nível. */
 function lista(p,d=0){
- const item=x=>{const k='d'+x.i,o=!!F[k],n=esc(x.n);return `<div class="it${o?' op':''}" data-f=${k} data-n="i:${x.i}" style=--d:${d}><button class=ih data-a=fd data-v=${k} aria-expanded=${o}><span>${n}${isC(x)?'<span class=em>vazio</span>':`<b class="q an" data-o="iq_${x.i}"></b>`}</span><span class=p>${O('iw_'+x.i)} c</span></button>
+ const item=x=>{const k='d'+x.i,o=!!F[k],n=esc(x.n);return `<div class="it${o?' op':''}" data-f=${k} data-n="i:${x.i}" style=--d:${d}><button class=ih data-a=fd data-v=${k} aria-expanded=${o}><span>${n}${isC(x)?'<span class=em>vazio</span>':`<b class="q an" data-o="iq_${x.i}"></b>`}</span><span class=p>${O('iw_'+x.i)} c</span></button>${slots(x)}
 ${X(`<div class=det>${ARMAS.includes(x.b)?`<p class=ds data-o="wa_${x.i}"></p>`:''}${x.d?`<p class=ds>${esc(x.d)}</p>`:''}${x.fe?.length?`<p class=ds>Feitiços: ${x.fe.map(f=>spl(f.g,f.n)+` (${f.l}º)`).join(', ')}</p>`:''}<div class=act>${isC(x)?'':`<span class=stp><button data-a=qn data-v="${x.i}" aria-label="Menos ${n}">−</button><input type=number min=0 step=1 inputmode=numeric data-it="${x.i}" data-f=q value="${x.q}" aria-label="Quantidade de ${n}"><button data-a=qp data-v="${x.i}" aria-label="Mais ${n}">+</button></span>`}<button data-a=ie data-v="${x.i}">Editar</button><button data-a=rn data-v="${x.i}">Renomear</button><button data-a=mv data-v="${x.i}">Mover</button>${isF(x)&&tabs().some(([k])=>k=='g')?'<button data-a=tb data-v=g>Ver na aba Magia</button>':''}<button data-a=id data-v="${x.i}" class=bad>Excluir</button></div></div>`)}</div>`};
  const caixa=x=>{const k='c'+x.i,o=!!F[k];return `<section class="ct${d%2?' par':''}${o?' op':''}" data-f=${k} data-n="i:${x.i}" data-ov="${x.i}" style=--d:${d}><div class=cth data-p="lp_${x.i}"><button class=cb data-a=fd data-v=${k} aria-expanded=${o}><svg viewBox="0 0 12 12" aria-hidden=true><path d="M4 1.5 8.5 6 4 10.5"/></svg><span class=n>${esc(x.n)}</span>${x.r?`<span class=tg>−${x.r}% peso</span>`:''}<span class=pv2 data-o="pv_${x.i}"></span></button>
-<span class=cap>${O('ld_'+x.i)}${x.cap?' de '+fmt(x.cap):' c'}</span><span class=p>${O('iw_'+x.i)} c</span><button class=ic data-a=ia data-v="${x.i}" aria-expanded=false aria-label="Ações de ${esc(x.n)}">&#8943;</button></div><p class=warn data-o="lw_${x.i}"></p>${X(`<div class=bdc>${lista(x.i,d+1)}</div>`)}</section>`};
+<span class=cap>${O('ld_'+x.i)}${x.cap?' de '+fmt(x.cap):' c'}</span><span class=p>${O('iw_'+x.i)} c</span><button class=ic data-a=ia data-v="${x.i}" aria-expanded=false aria-label="Ações de ${esc(x.n)}">&#8943;</button></div>${slots(x)}<p class=warn data-o="lw_${x.i}"></p>${X(`<div class=bdc>${lista(x.i,d+1)}</div>`)}</section>`};
  return kids(p).map(x=>isC(x)&&kids(x.i).length?caixa(x):item(x)).join('')}
 /** Último destino escolhido em Adicionar item e última fonte em Anotar: continuam selecionados para o próximo. */
 let adc='corpo',anc='';
@@ -1535,12 +1548,12 @@ ${k=='p'?'<button class=sm data-a=mpc>Carregar arquivo</button>':''}${X.length?`
 function help(){return `<div class=dh><b>Como usar a ficha</b><button class="ic hb" data-a=cx aria-label=Fechar autofocus>&#10005;</button></div>
 <h3>Salvar e carregar</h3><ul><li>Com o salvamento automático ligado (padrão), a ficha fica guardada neste navegador e aparece na tela inicial.</li><li><b>Exportar ficha</b>, em Opções, salva um arquivo .json ou copia o código da ficha para mandar no chat do grupo. Guarde um dos dois: é o backup e o jeito de levar a ficha para outro aparelho. <b>Carregar ficha</b> abre o arquivo ou o código colado.</li><li>Com uma ficha aberta, tocar em ARDEN VUL no topo troca de ficha.</li><li>Limpar os dados do navegador apaga as fichas que não foram exportadas. O Safari faz isso sozinho após 7 dias sem visitar o site. A tela inicial mostra quando cada ficha foi exportada pela última vez.</li><li>Títulos com seta abrem e fecham os detalhes do bloco. Fechado, o bloco mostra só o resumo. Todos começam fechados, e a ficha lembra a escolha neste navegador.</li><li>No celular, dentro da ficha, as abas, Desfazer, Tela cheia, Ajuda e as opções ficam no menu, à direita do topo. O X volta da ajuda para o menu e do menu para a aba.</li><li><b>&#8630;</b> no topo (Desfazer, no menu do celular) ou Ctrl+Z desfaz a última alteração. Exclusões de item e feitiço podem ser desfeitas.</li><li>Em <b>Opções</b> há três temas: Preto, Cinza e Branco. Auto segue o aparelho.</li><li>Recarregar a página reabre a mesma ficha e aba. O botão Voltar do navegador volta para a aba anterior.</li></ul>
 <h3>Criação</h3><ul><li>Os atributos são digitados ou rolados com <b>Rolar 3d6 para todos</b>, que pede o nome do jogador, rola os seis de uma vez e entra no histórico da aba Dados. Essa rolagem só pode ser feita uma vez por ficha nova e os valores não mudam. Nível, PV máximo, acerto, salvaguardas, CA, idiomas, capangas e classe de peso são calculados.</li><li>O personagem começa com 20 ciclos de prata. Cada classe tem três kits (subterrâneo, ermos e situações gerais), e o troco vai para o saco. <b>Sem kit</b> entrega as moedas para comprar tudo no Inventário. O Símbolo Sagrado do Clérigo e os 2 pergaminhos do Mago são itens de classe, fora do orçamento.</li><li>A classe Andarilho saiu da criação. As fichas que já a têm continuam com ela.</li><li>O nível sobe sozinho quando a experiência alcança a tabela, e o PV atual recebe o aumento do PV máximo. O campo <b>+ XP</b> soma ao total.</li><li>As armas no Corpo mostram o acerto, sem os bônus positivos quando não há proficiência.</li></ul>
-<h3>Inventário</h3><ul><li><b>Corpo</b> guarda armas, armaduras, anéis, colares, e também mochilas, sacos e bolsas de cinto vestidos. O limite é ${fmt(PC[3])} c.</li><li>Contêineres ficam um dentro do outro. O cabeçalho dourado abre e fecha o conteúdo, e a linha na base mostra quanto da capacidade está ocupada. Vazio, o contêiner aparece como um item comum. Um contêiner especial pode ter redução de peso: o conteúdo pesa menos para quem o carrega.</li><li>Arraste a linha de um item para mudar a ordem ou para dentro de outro contêiner, até recolhido. No toque, segure a linha por um instante antes de arrastar. No teclado, Alt com seta para cima ou para baixo muda a ordem. Arrastar leva a pilha inteira, e <b>Mover</b> pergunta quantas.</li><li>Toque num item para ver a descrição, mudar a quantidade, <b>Editar</b>, <b>Renomear</b>, <b>Mover</b> ou <b>Excluir</b>. Nos contêineres com conteúdo, as ações ficam no <b>&#8943;</b>. Com mais de uma unidade, a ficha pergunta quantas mover. Contêineres levam o conteúdo junto.</li><li><b>Adicionar item</b> fica acima de Guardado fora e mantém o local escolhido para o próximo item.</li><li><b>Guardado fora</b> serve para o baú do ponto seguro, um quarto ou o banco. Nada ali conta no peso.</li><li>A classe de peso (A a D) vem da soma de tudo o que está com o personagem e define o movimento.</li><li><b>Comprar</b> adiciona o item e desconta o preço un. (em prata) vezes a quantidade das moedas carregadas, no valor exato quando dá. Se faltar troco, usa uma moeda maior e o troco volta em ouro, prata e cobre no mesmo contêiner dela. O preço vem do comércio e pode ser alterado. <b>Adicionar</b> ignora o preço. Moedas do mesmo tipo no mesmo lugar viram uma pilha só.</li><li>Armas de disparo no Corpo mostram a munição carregada: pedras, flechas ou virotes.</li><li><b>Editar</b> abre a edição do item: peso por unidade, local, capacidade, redução de peso, CA, moeda, tipo-base e notas. O tipo-base mantém uma arma, munição ou armadura renomeada (ex.: Espada do avô) na proficiência, no acerto e na contagem de munição. <b>Copiar código do item</b> gera um texto para colar na ficha de outro jogador com <b>Colar código</b>.</li></ul>
+<h3>Inventário</h3><ul><li><b>Corpo</b> guarda armas, armaduras, anéis, colares, e também mochilas, sacos e bolsas de cinto vestidos. O limite é ${fmt(PC[3])} c.</li><li>Contêineres ficam um dentro do outro. O cabeçalho dourado abre e fecha o conteúdo, e a linha na base mostra quanto da capacidade está ocupada. Vazio, o contêiner aparece como um item comum. Um contêiner especial pode ter redução de peso: o conteúdo pesa menos para quem o carrega.</li><li>Arraste a linha de um item para mudar a ordem ou para dentro de outro contêiner, até recolhido. No toque, segure a linha por um instante antes de arrastar. No teclado, Alt com seta para cima ou para baixo muda a ordem. Arrastar leva a pilha inteira, e <b>Mover</b> pergunta quantas.</li><li>Toque num item para ver a descrição, mudar a quantidade, <b>Editar</b>, <b>Renomear</b>, <b>Mover</b> ou <b>Excluir</b>. Nos contêineres com conteúdo, as ações ficam no <b>&#8943;</b>. Com mais de uma unidade, a ficha pergunta quantas mover. Contêineres levam o conteúdo junto.</li><li><b>Adicionar item</b> fica acima de Guardado fora e mantém o local escolhido para o próximo item.</li><li><b>Guardado fora</b> serve para o baú do ponto seguro, um quarto ou o banco. Nada ali conta no peso.</li><li>A classe de peso (A a D) vem da soma de tudo o que está com o personagem e define o movimento.</li><li><b>Comprar</b> adiciona o item e desconta o preço un. (em prata) vezes a quantidade das moedas carregadas, no valor exato quando dá. Se faltar troco, usa uma moeda maior e o troco volta em ouro, prata e cobre no mesmo contêiner dela. O preço vem do comércio e pode ser alterado. <b>Adicionar</b> ignora o preço. Moedas do mesmo tipo no mesmo lugar viram uma pilha só.</li><li>Armas de disparo no Corpo mostram a munição carregada: pedras, flechas ou virotes.</li><li><b>Editar</b> muda nome, quantidade, peso por unidade, slots, local e descrição, e transforma o item em contêiner. Em <b>Arma, proteção ou moeda</b> ficam o tipo-base, a CA e a moeda. O tipo-base mantém uma arma, munição ou armadura renomeada (ex.: Espada do avô) na proficiência, no acerto e na contagem de munição.</li><li><b>Slots</b> são quadrados para marcar cargas, doses ou usos, até 100 por item. Aparecem abaixo do nome e são marcados com um toque. Numa pilha, marcar um slot separa uma unidade. Sem marcas, ela volta para a pilha.</li><li><b>Copiar código</b>, na edição, gera um texto para colar na ficha de outro jogador com <b>Colar código</b>.</li></ul>
 <h3>Magia</h3><ul><li>A aba aparece para Mago e Clérigo. As outras classes podem ligá-la em <b>Opções</b> e definir lista arcana e/ou divina, espaços de feitiço por nível e divindade. O Feitiço Representante é só do Clérigo.</li><li>Cada feitiço decorado ocupa um espaço do próprio nível. O mesmo feitiço pode ser decorado mais de uma vez. Conjurar remove o feitiço da mente.</li><li><b>Grimórios e pergaminhos</b> reúne os feitiços escritos nos itens do inventário que têm grimório ou pergaminho no nome. <b>Anotar</b> escreve um feitiço num deles. Decorar mantém o texto. Conjurar lendo apaga o texto, e um grimório pode soltar os outros feitiços em cadeia. Um pergaminho chamado <b>Pergaminho: Sono</b> já entra com o feitiço.</li><li><b>Novo feitiço</b>, no fim de cada lista, cria um feitiço desta ficha. Ele aparece no nível escolhido e pode ser decorado. O ✕ ao lado do nome o exclui.</li><li>O nome de cada feitiço abre a página dele no Notion. <b>Novo ritual</b> zera os usos do Feitiço Representante.</li></ul>
 <h3>Anotações</h3><ul><li>O caderno é um só neste navegador e vale para todos os personagens. Abre pela aba Anotações ou pela tela inicial, e salva sozinho.</li><li>Os blocos à esquerda são as pastas. Arraste pastas e páginas para mudar a ordem, ou solte uma página numa pasta para mudá-la de lugar. O <b>&#8943;</b> renomeia, move e exclui. No toque, arraste as páginas pela alça de pontos.</li><li><b>Editar</b> (ou dois cliques no texto) abre a escrita em Markdown: títulos, negrito, itálico, riscado, listas, tarefas, citação, link, tabela e código. Tarefas podem ser marcadas durante a leitura. <b>Tela cheia</b> usa as duas páginas do livro para a nota aberta.</li><li>As anotações não vão no arquivo da ficha. <b>Exportar</b>, abaixo do livro ou na tela inicial, salva só elas. Fichas antigas passam as anotações para uma pasta com o nome do personagem.</li></ul>
 <h3>Mapas</h3><ul><li>Os mapas não pertencem a um personagem. Abrem pela aba Mapas ou pela tela inicial.</li><li><b>Comunitários</b>: qualquer jogador cria, edita, renomeia e exclui. O ponteiro, com o nome do jogador, e o desenho de cada um aparecem ao vivo para todos. <b>Pessoais</b>: ficam só neste navegador.</li><li>O <b>&#8943;</b> copia um mapa de um grupo para o outro, exporta e exclui. Excluir manda para a lixeira por 30 dias. O arquivo .excalidraw exportado também abre em excalidraw.com.</li><li>A roda do mouse dá zoom. <b>Ctrl</b> com a roda sobe e desce a vista, e <b>Shift</b> com a roda anda para os lados. Arrastar com o botão direito ou o do meio também move a vista.</li><li>O mapa abre com grade. O menu de três linhas salva e copia como imagem, liga e desliga a grade, muda o fundo e lista os atalhos.</li></ul>
 <h3>Dados</h3><ul><li>A aba <b>Dados</b> rola com os comandos do Rollem (lista em Comandos, na própria aba). Cada rolagem aparece na hora para todos os jogadores e o mestre, com o nome do jogador e do personagem.</li><li>O histórico fica guardado por 30 dias. Preencha Jogador(a) na aba Personagem para as rolagens saírem com o seu nome.</li></ul>
-<h3>Mestre</h3><ul><li>Com a ficha aberta, ela vai para o mestre a cada alteração e uma vez por minuto, sem as anotações. Os outros jogadores não a veem.</li><li>O mestre pode mudar PV e itens. A mudança chega na hora com a ficha aberta, ou quando você abrir a ficha de novo, e ↶ desfaz.</li><li>Uma ficha sem sinal há 1 dia sai do servidor. Abrir a ficha envia de novo.</li></ul>`}
+<h3>Mestre</h3><ul><li>Com a ficha aberta, ela vai para o mestre a cada alteração e uma vez por minuto, sem as anotações. Os outros jogadores não a veem.</li><li>O mestre pode mudar PV e itens, com os slots. A mudança chega na hora com a ficha aberta, ou quando você abrir a ficha de novo, e ↶ desfaz.</li><li>Uma ficha sem sinal há 1 dia sai do servidor. Abrir a ficha envia de novo.</li></ul>`}
 
 function tabs(){return [['p','Personagem'],['i','Inventário'],...(C().mg||S.mx.on?[['g','Magia']]:[]),['c','Classe'],['n','Anotações'],['m','Mapas'],['r','Dados']]}
 const VIEWS={p:pers,i:inv,g:mag,c:cls,n:notes,m:()=>Mp.vista(),r:()=>Dz.view().replace('<details ',`<details ${dk('dz')} `)};
@@ -1639,7 +1652,11 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>Mp.desen
 
 // ===== Inventário: mover e juntar =====
 /** Pilha igual a x no mesmo local. Moedas juntam pelo tipo, mesmo com nome, peso ou descrição diferentes (fichas antigas, código colado). */
-const igual=x=>isC(x)?null:S.it.find(y=>y!==x&&y.c==x.c&&!isC(y)&&(x.m?y.m==x.m:['n','w','m','d','ca','sh','b'].every(k=>(y[k]??'')===(x[k]??''))&&JSON.stringify(y.fe??[])==JSON.stringify(x.fe??[])));
+const igual=x=>isC(x)?null:S.it.find(y=>y!==x&&y.c==x.c&&!isC(y)&&(x.m?y.m==x.m:['n','w','m','d','ca','sh','b','sl'].every(k=>(y[k]??'')===(x[k]??''))&&JSON.stringify(y.fe??[])==JSON.stringify(x.fe??[])));
+/** Junta em x a pilha igual do mesmo local. @returns {boolean} se juntou */
+function junta(x){const y=igual(x);if(!y)return false;x.q+=y.q;S.it=S.it.filter(z=>z!==y);return true}
+/** Troca as marcas dos slots de x. Numa pilha, muda uma unidade só: ela fica com o id, e as outras viram outra pilha. Sem marcas, volta para a pilha igual. @returns {boolean} se a lista de itens mudou */
+function marca(x,sl){const n=x.q;if(sl==x.sl)return false;if(!isC(x)&&n>1){S.it.splice(S.it.indexOf(x)+1,0,{...x,i:uid(),q:n-1});x.q=1}x.sl=sl;return !sl.includes('1')&&junta(x)||n>1}
 /** Coloca x no seu local, juntando com uma pilha igual. Item novo entra antes da primeira caixa, para não ficar abaixo do conteúdo dela. */
 function place(x){S.it=S.it.filter(y=>y!==x);const y=igual(x);if(y){y.q+=x.q;return}
  const k=isC(x)&&kids(x.i).length?-1:S.it.findIndex(y=>y.c==x.c&&isC(y)&&kids(y.i).length);k<0?S.it.push(x):S.it.splice(k,0,x)}
@@ -1701,7 +1718,7 @@ document.addEventListener('keydown',e=>{if(ar?.on&&e.key=='Escape'){arFim();retu
 // Aberta, a ficha reenvia a cada minuto: sem sinal há 2,5 min, o mestre a vê offline. Sem sinal há 1 dia, sai do servidor (Fb.gc).
 let pubT,pubJ='',pubE=0,cmdS=null;
 /** O que o mestre vê: o resumo do topo, atributos [valor, modificador], salvaguardas, os locais possíveis e os itens de cada local, com peso efetivo. */
-function resumo(D){const c=C(),k=D.wk,it=p=>kids(p).map(x=>({i:x.i,n:x.n,q:x.q,w:x.w,d:x.d,e:D['iw_'+x.i],...(isC(x)?{k:1}:{})}));
+function resumo(D){const c=C(),k=D.wk,it=p=>kids(p).map(x=>({i:x.i,n:x.n,q:x.q,w:x.w,d:x.d,e:D['iw_'+x.i],...(isC(x)?{k:1}:{}),...(x.sl?{sl:x.sl}:{})}));
  const g=[['corpo','Corpo',D.pt+' / '+fmt(PC[3])+' c'],...[...tree('corpo'),...tree('fora')].map(({x,path})=>[x.i,[...path.slice(1),x.n].join(' › ')+(root(x)=='fora'?' (fora)':''),fmt(load(x.i))+(x.cap?' / '+fmt(x.cap):'')+' c']),
   ...(kids('fora').length?[['fora','Fora, sem local','']]:[])];
  return {no:S.no,jo:S.jo,cl:c.n,lv:D.lv,pv:num(S.pv),pvm:D.pvm,ca:D.ca,we:D.we,pt:D.pt,at:AT.map(([k])=>[num(S.at[k]),D['m_'+k]]),sv:SV.map((_,k)=>D['sv'+k]),
@@ -1718,15 +1735,16 @@ function cmdSub(){const id=FB&&S?S.id:'';if((cmdS?.id||'')==id)return;cmdS?.clos
 function cmdRun(o){if(!S||S.id!=cmdS?.id)return;const K=Object.keys(o).filter(k=>o[k]&&typeof o[k]=='object').sort();if(!K.length)return;
  K.forEach(k=>{try{cmdDo(o[k])}catch(e){}delete o[k]});
  Fb.send('cmd/'+S.id,'PATCH',Object.fromEntries(K.map(k=>[k,null]))).catch(()=>{});mark(1);tab=='n'||tab=='m'?out():render();ok('Ficha alterada pelo mestre · ↶ desfaz')}
-/** Um comando do mestre: pv, it (cria ou edita item) ou del. Vem da rede: tudo passa por num(), fi() e pelos destinos válidos. */
+/** Um comando do mestre: pv, it (cria ou edita item, sn é o número de slots), sl (marcas dos slots) ou del. Vem da rede: tudo passa por num(), fi() e pelos destinos válidos. */
 function cmdDo(c){
  if(c.o=='pv')S.pv=num(c.v);
  else if(c.o=='del'){const x=byId(cleanId(c.i));if(x)del(x)}
+ else if(c.o=='sl'){const x=byId(cleanId(c.i));if(x?.sl)marca(x,slN(String(c.v).replace(/[^01]/g,''),x.sl.length))}
  else if(c.o=='it'&&c.x&&typeof c.x=='object'){const y=c.x,x=byId(cleanId(y.i)),w=y.w===''||y.w==null?null:y.w;
-  if(x){const z=fi({...x,n:y.n??x.n,q:y.q??x.q,w:w??x.w,d:y.d??x.d});['n','q','w','d'].forEach(k=>x[k]=z[k]);if(y.c&&y.c!=x.c&&dest(x).some(([k])=>k==y.c))move(x,y.c,x.q)}
+  if(x){const z=fi({...x,n:y.n??x.n,q:y.q??x.q,w:w??x.w,d:y.d??x.d,sl:y.sn==null?x.sl:slN(x.sl||'',y.sn)});['n','q','w','d','sl'].forEach(k=>x[k]=z[k]);if(y.c&&y.c!=x.c&&dest(x).some(([k])=>k==y.c))move(x,y.c,x.q)}
   // item novo: nome do comércio traz peso, tipo e descrição, como em Adicionar
   else{const n=String(y.n??'').trim()||'Item',k=catN(n);
-   place(fi({...(k?{t:k.t,d:k.d,...k.x}:{}),n:k?.n||n,i:y.i,q:y.q??1,w:w??k?.w??0,c:[...places(),['fora']].some(([p])=>p==y.c)?y.c:'corpo',...(y.d?{d:y.d}:{})}))}}}
+   place(fi({...(k?{t:k.t,d:k.d,...k.x}:{}),n:k?.n||n,i:y.i,q:y.q??1,w:w??k?.w??0,c:[...places(),['fora']].some(([p])=>p==y.c)?y.c:'corpo',sl:slN('',y.sn),...(y.d?{d:y.d}:{})}))}}}
 
 // ===== Rolar atributos na criação: 3d6 para cada um, uma vez só =====
 const RA='av-ra',raGet=()=>{try{return JSON.parse(localStorage.getItem(RA))}catch(e){return null}};
@@ -1783,11 +1801,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a=='ia'){const m=$('#im');if(m.matches(':popover-open')&&m.dataset.v==v){m.hidePopover();return}ib?.setAttribute('aria-expanded',false);imv(v);m.showPopover({source:t});ib=t;if(!e.detail)m.querySelector('button').focus();return}
  if(a=='mv'){const m=$('#im');if(t.closest('#im'))imv(m.dataset.v,1);else{ib?.setAttribute('aria-expanded',false);imv(v,1);m.showPopover({source:t});ib=null}$('#im button:not([disabled])')?.focus();return}
  if(a=='mt'){const x=byId($('#im').dataset.v);if(x&&await relocate(x,v)){mark(1);render()}return}
- if(a=='rn'){const x=byId(v);if(!x)return;const n=(await ask(`Novo nome de "${x.n}"`,x.n,'Renomear'))?.trim();if(n&&n!=x.n){Object.assign(x,fi({...x,n,fe:x.fe?.length?x.fe:undefined}));R()}return}
+ if(a=='rn'){const x=byId(v);if(!x)return;const n=(await ask(`Novo nome de "${x.n}"`,x.n,'Renomear'))?.trim();if(n&&n!=x.n){Object.assign(x,fi({...x,n,fe:x.fe?.length?x.fe:undefined}));junta(x);R()}return}
  if(a=='ie'){editItem(byId(v));return}
+ if(a=='sl'){const [i,k]=v.split('|'),x=byId(i);if(!x?.sl)return;const q=x.q,m=marca(x,x.sl.slice(0,k)+(t.checked?1:0)+x.sl.slice(+k+1));mark(1);if(!m)return out();
+  render();$(`#m [data-a=sl][data-v="${v}"]`)?.focus();if(x.q<q)ok('1 unidade separada da pilha · ↶ desfaz');return}
  if(a=='id'){if(!byId(v))return;if(!kids(v).length)await gone($(`#m [data-n="i:${v}"]`));const x=byId(v);if(!x)return;const k=del(x);R();ok(k?'Excluído, conteúdo mantido · ↶ desfaz':'Excluído · ↶ desfaz');return}
- if(a=='nl'){const x=fi({n:'Novo local',q:1,w:0,c:'fora',cap:0,d:'Baú, quarto, banco…'});S.it.push(x);R();editItem(x);return}
- if(a=='ic'){const x=byId(eid);if(!x)return;const sub=[x,...S.it.filter(y=>inside(y,x))];copy(enc(sub),'Código do item copiado');return}
+ if(a=='nl'){const x=fi({n:'Novo local',q:1,w:0,c:'fora',cap:0,d:'Baú, quarto, banco…'});editItem(x,1);return}
+ if(a=='ic'){const x=byId(eid)||inew;if(!x)return;const y=lerItem(x),sub=[y,...isC(y)?S.it.filter(z=>inside(z,x)):[]];copy(enc(sub),'Código do item copiado');return}
  if(a=='ip'){const s=await ask('Cole o código do item','','Adicionar');if(!s)return;try{const arr=dec(s.trim());if(!Array.isArray(arr)||!arr.length)throw 0;const map={};arr.forEach(x=>map[x.i]=uid());
   const to=$('#adf').c.value;arr.forEach((x,k)=>{const y=fi({...x,i:map[x.i],c:k?map[x.c]||to:to});k||isC(y)?S.it.push(y):place(y)});R();ok('Item adicionado')}catch(x){ok('Código de item inválido')}return}
  if(a=='fc'||a=='fx'){await gone(t.closest('[data-n]'));const f=S.fe.splice(+v,1)[0];R();if(a=='fc')ok('Conjurado: '+f.n);return}
@@ -1810,7 +1830,9 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;if(!S)
  // trocar a classe: o PV atual acompanha o PV máximo da classe nova. Feitiços decorados e usos pertencem à classe e são limpos (↶ recupera)
  if(d.re!=null){if(d.k=='cl'){lvup();if(S.fe.length+S.ru){S.fe=[];S.ru=0;ok('Feitiços limpos pela troca de classe · ↶ desfaz')}mark()}render();return}
  if(d.k=='xp'||d.ax!=null){if(d.ax!=null)S.xp=Math.max(0,num(S.xp)+num(t.value));lvup();mark(1);render();return}
- if(d.it&&d.f=='q'&&!num(t.value)){const x=byId(d.it);if(x&&await ask(`"${x.n}" chegou a 0. Remover do inventário?`,null,'Remover')){S.it=S.it.filter(y=>y!==x);mark(1);render()}}});
+ // 0 pergunta se remove. Vazio ou cancelado volta à quantidade de antes da digitação
+ if(d.it&&d.f=='q'&&!num(t.value)){const x=byId(d.it);if(!x)return;if(t.value!==''&&await ask(`"${x.n}" chegou a 0. Remover do inventário?`,null,'Remover')){S.it=S.it.filter(y=>y!==x);mark(1);render()}else{t.value=x.q=num(t.defaultValue)||1;mark(1);out()}}});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset?.it)t.defaultValue=t.value});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.method=='dialog')return;e.preventDefault();
  if(f.id=='adf'){const fd=new FormData(f),t=String(fd.get('n')).trim(),n=catN(t)?.n||t,q=Math.max(1,Math.floor(num(fd.get('q')))),buy=e.submitter?.value=='buy',pu=fd.get('p')===''?CAT.get(n)?.p:Math.max(0,num(fd.get('p')))*10,v=fmt(pu*q/10)+' cp';if(!n)return;
   // o preço un. só vale em Comprar. Vazio usa o do comércio
@@ -1821,12 +1843,23 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.method=='dial
  if(f.id=='anf'){const fd=new FormData(f),x=byId(fd.get('x')),[g,l,...n]=String(fd.get('s')).split('|'),y=feN({g,l,n:n.join('|')});if(!x||!l)return;if(x.fe?.some(z=>z.g==g&&z.n==y.n))return ok('Este feitiço já está escrito nesse item');anc=x.i;escreve(x,[...x.fe||[],y]);mark(1);render();ok('Anotado: '+y.n);return}
  if(f.matches('.sxf')){const g=f.dataset.g,n=f.n.value.trim(),l=+f.l.value;if(!n)return;if(lst(g).flat().includes(n))return ok('Já existe um feitiço com esse nome');S.sx.push({n,l,g});mark(1);render();ok(`Criado: ${n} (${l}º nível)`);return}
  if(f.id=='nf'){$('#nw').close();try{localStorage.removeItem(RA)}catch(x){}const fd=new FormData(f),s=newSheet(fd);adc='corpo';vt(()=>{openS(s,KITS[s.cl][fd.get('kt')]?'p':'i');save();$('#m').scrollTo(0,0)});return}
- if(f.id=='ief'){const x=byId(eid);if(!x)return;const fd=new FormData(f),y=fi({...Object.fromEntries(fd),i:x.i,c:x.c,t:x.t,fe:x.fe?.length?x.fe:undefined,cap:fd.get('ct')?fd.get('cap')||0:null,z:!!fd.get('z')});
-  if(!isC(y)&&kids(x.i).length){$('#iew').textContent='Esvazie o contêiner antes de desmarcar.';return}Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,y);$('#ie').close();
-  const to=fd.get('c');if(to&&to!=x.c)await relocate(x,to);mark(1);render()}});
-document.addEventListener('change',e=>{const t=e.target,f=t.form?.id;if(f=='adf'&&t.name=='c')adc=t.value;if(f=='anf'&&t.name=='x')anc=t.value;if(e.target.name=='n'&&e.target.form?.id=='adf'){const c=catN(e.target.value.trim());if(c){e.target.form.w.value=c.w;e.target.form.p.value=c.p/10}}});
-function editItem(x){if(!x)return;eid=x.i;const f=$('#ief');f.reset();$('#iet').textContent=x.n;$('#iew').textContent='';f.c.innerHTML=locOpts(x);
- Object.entries({n:x.n,q:x.q,w:x.w,m:x.m||'',b:x.b||'',ca:x.ca||'',sh:x.sh||'',cap:x.cap??'',r:x.r||'',d:x.d}).forEach(([k,v])=>f[k].value=v);f.ct.checked=isC(x);f.z.checked=!!x.z;f.q.disabled=isC(x);$('#ie').showModal()}
+ if(f.id=='ief'){const x=byId(eid)||inew,to=f.c.value;if(!x){$('#ie').close();return ok('Este item não está mais na ficha')}const y=lerItem(x),n=isC(y)&&!isC(x)?x.q:1;
+  if(!isC(y)&&kids(x.i).length){$('#iew').textContent='Esvazie o contêiner antes de desmarcar.';return}
+  if(isC(y)&&x.fe?.length){$('#iew').textContent='Apague os feitiços escritos neste item, na aba Magia, antes de marcar como contêiner.';return}
+  if(!byId(x.i))S.it.push(x);Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,y);$('#ie').close();
+  for(let k=1;k<n;k++)place({...y,i:uid(),c:to}); // contêiner não empilha: a pilha vira um contêiner por unidade
+  if(to==x.c||!await relocate(x,to))junta(x);mark(1);render()}});
+document.addEventListener('change',e=>{const t=e.target,f=t.form?.id;if(f=='adf'&&t.name=='c')adc=t.value;if(f=='anf'&&t.name=='x')anc=t.value;
+ if(f=='ief'){const g=t.form,c=CAT.get(t.value)?.x;if(t.name=='ct')g.q.disabled=t.checked;if(t.name=='b'&&c?.ca)g.ca.value=c.ca;if(t.name=='b'&&c?.sh)g.sh.value=c.sh}
+ if(e.target.name=='n'&&e.target.form?.id=='adf'){const c=catN(e.target.value.trim());if(c){e.target.form.w.value=c.w;e.target.form.p.value=c.p/10}}});
+/** Abre a edição de x. novo: x só entra na ficha ao salvar. */
+function editItem(x,novo){if(!x)return;eid=x.i;inew=novo?x:null;const f=$('#ief');f.reset();$('#iet').textContent=x.n;$('#iew').textContent='';f.c.innerHTML=locOpts(x);
+ Object.entries({n:x.n,q:x.q,w:x.w,sl:x.sl?.length||'',m:x.m||'',b:x.b||'',ca:x.ca||'',sh:x.sh||'',cap:x.cap??'',r:x.r||'',d:x.d}).forEach(([k,v])=>f[k].value=v);f.ct.checked=isC(x);f.z.checked=!!x.z;f.q.disabled=isC(x);
+ $('#iex').open=!!(x.b||x.ca||x.sh||x.m);$('#ie').showModal();$('#ief').scrollTop=0;if(novo)f.n.select();else if(matchMedia('(pointer:fine)').matches)f.n.focus()}
+/** O item como está no formulário, com o que o formulário não mostra: id, tipo, feitiços e marcas dos slots. */
+function lerItem(x){const o=Object.fromEntries(new FormData($('#ief'))),n=o.n.trim()||x.n;
+ // b só vira '' (sem tipo, escolha do jogador) quando havia um tipo. fe vazio fica vazio: refazer pelo nome traria de volta um texto apagado
+ return fi({...o,n,i:x.i,c:x.c,t:x.t,b:o.b||x.b&&'',fe:x.fe?.length||n==x.n?x.fe:undefined,sl:slN(x.sl||'',o.sl),cap:o.ct?o.cap||0:null,z:!!o.z})}
 
 // ===== Formulário de criação =====
 function kitPrev(){const fd=new FormData($('#nf')),cl=fd.get('cl'),kt=+fd.get('kt'),k=mkKit(cl,kt),w=k.it.reduce((a,x)=>a+x.w*x.q,0);
@@ -1982,6 +2015,17 @@ if(location.hash=='#test')(async()=>{const a=(c,m)=>console[c?'log':'error']((c?
   cmdDo({o:'pv',v:'1'});cmdDo({o:'it',x:{i:'t',n:'Tocha',q:3,w:'',c:'corpo',d:'velha'}});cmdDo({o:'it',x:{i:'n1',n:'ciclo de ouro',q:5,w:'',c:'s'}});cmdDo({o:'del',i:'s'});
   a(S.pv==1&&byId('t').q==3&&byId('t').w==10&&byId('t').c=='corpo'&&byId('n1').m=='co'&&byId('n1').c=='corpo'&&!byId('s'),'comandos do mestre: PV, editar, criar pelo comércio e excluir contêiner');
   cmdDo({o:'it',x:{i:'z"><b>',n:'X',q:1,c:'nada'}});a(byId('zb')?.c=='corpo','comando do mestre com id e local inválidos')}
+ // slots e edição de item
+ {const z=fix({cl:'ladino',it:[{i:'v',n:'Varinha',sl:'01x0',q:1},{i:'t',n:'Tocha Simples',w:10,q:3,sl:'00',c:'corpo'},{i:'p',n:'Pedra'}]});S=z;const m=()=>S.it.map(x=>x.n[0]+x.q+(x.sl||'')).join();
+  a(m()=='V1010,T300,P1'&&fi({sl:'1'.repeat(200)}).sl.length==100&&slN('101',2)=='10'&&slN('1',3)=='100'&&slN('1',-1)=='','slots: valores limpos, limite e mudança de quantidade');
+  const s1=marca(byId('t'),'10');a(s1&&m()=='V1010,T110,T200,P1'&&byId('t').q==1,'marcar numa pilha separa uma unidade, que mantém o id');
+  a(!marca(byId('t'),'11')&&marca(byId('t'),'00')&&m()=='V1010,T300,P1','sem marcas, a unidade volta para a pilha');
+  const h=lista('corpo');a((h.match(/data-a=sl/g)||[]).length==5&&(h.match(/data-a=sl[^>]* checked/g)||[]).length==1&&resumo(derive()).g[0].it[0].sl=='010','slots na tela e no envio ao mestre');
+  cmdDo({o:'sl',i:'v',v:'11<b>'});cmdDo({o:'sl',i:'p',v:'1'});a(byId('v').sl=='110'&&byId('p').sl===undefined,'mestre marca slots, e item sem slots ignora');
+  cmdDo({o:'it',x:{i:'v',n:'Varinha',q:1,w:'',sn:4}});cmdDo({o:'it',x:{i:'t',n:'Tocha',q:2,w:''}});cmdDo({o:'it',x:{i:'n',n:'Poção',sn:2}});a(byId('v').sl=='1100'&&byId('t').sl=='00'&&byId('n').sl=='00','mestre muda o número de slots sem perder as marcas');
+  const ed=(i,o)=>{editItem(byId(i));Object.entries(o).forEach(([k,v])=>typeof v=='boolean'?$('#ief')[k].checked=v:$('#ief')[k].value=v);const y=lerItem(byId(i));$('#ie').close();return y};
+  a(ed('v',{sl:3,n:'  '}).sl=='110'&&ed('v',{n:'  '}).n=='Varinha'&&ed('v',{n:'Espada'}).b=='Espada'&&ed('v',{ct:true}).cap===0,'edição: slots, nome em branco, tipo-base pelo nome e contêiner');
+  S.it=[fi({i:'g',n:'Pergaminho de Sono',fe:[]})];a(ed('g',{w:1}).fe.length==0,'edição não traz de volta um texto apagado')}
  // assíncronos: código da ficha e importação com conflito de ts. O diálogo é respondido pelo teste e o armazenamento volta ao que era
  const s0=fix({cl:'ladino',no:'Zé',it:[{n:'Espada'}]});a((await unzip(await zip(s0))).it[0].b=='Espada','código da ficha ida e volta');
  {const k0=localStorage.getItem(LS),ak=ask;try{localStorage.setItem(LS,JSON.stringify({[s0.id]:{...s0,ts:2}}));ask=async()=>1;await imp(fix({...s0,ts:1,no:'Velha'}));
